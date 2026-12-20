@@ -23,7 +23,8 @@ const nameOf = (file: string) =>
     .replace(/\.\w+$/, '')
     .replace(/-/g, ' ');
 const guide = art(walk.guide.file);
-const house = art(walk.ending.file);
+const trees = walk.ending.trees.map((f) => art(f));
+const treeHeights = [150, 105, 125];
 const crossingHeights = [125, 100, 80];
 let n = 0; // running counter so tape colours and tilts alternate along the walk
 ---
@@ -112,12 +113,26 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   }
 
   <div class="end">
-    <div class="house"><Image src={house} width={Math.min(house.width, 400)} alt="" /></div>
+    <div class="finish">
+      {
+        trees.slice(0, 2).map((t, k) => (
+          <Image class="tree" src={t} width={Math.min(t.width, 260)} alt="" style={`height:${treeHeights[k]}px`} />
+        ))
+      }
+      <a class="sign end-sign" href="/contact">
+        <span class="board">{walk.ending.sign} <span aria-hidden="true">→</span></span>
+        <span class="post" aria-hidden="true"></span>
+      </a>
+      {
+        trees.slice(2).map((t, k) => (
+          <Image class="tree" src={t} width={Math.min(t.width, 260)} alt="" style={`height:${treeHeights[k + 2] ?? 120}px`} />
+        ))
+      }
+    </div>
     <h2>{walk.ending.title}</h2>
     <p>{walk.ending.text}</p>
     <div class="btns">
       <a class="btn solid" href="/contact">Say hello</a>
-      <a class="btn" href="/story">Read The Good Bear Guide</a>
       <a class="btn" href="/work">See all the work in one place</a>
     </div>
   </div>
@@ -168,8 +183,10 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
         pts.push([cx + wiggle, s.y + 20 + ((s.h - 40) * k) / steps]);
       }
     });
-    const end = rel(walk.querySelector('.end .house')!);
-    pts.push([W / 2, end.y + end.h - 30]);
+    // the path ends just beside the final signpost
+    const post = rel(walk.querySelector('.end-sign .post')!);
+    const board = rel(walk.querySelector('.end-sign .board')!);
+    pts.push([board.x - 34, post.y + post.h - 4]);
 
     let d = `M${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) {
@@ -334,7 +351,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     [stopsEls[1]?.querySelector('.lane'), 'top:80%;--outer:4px'],
     [crossings[2], 'left:30%;top:26px'],
     [stopsEls[3]?.querySelector('.content'), 'right:-6px;top:-12px'],
-    [walk.querySelector('.end .house'), 'right:-30px;top:30px'],
+    [walk.querySelector('.end .finish'), 'left:8%;top:0'],
   ];
   const stars = spots.filter(([box]) => box);
   const counter = walk.querySelector<HTMLElement>('.counter')!;
@@ -737,14 +754,34 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     text-align: center;
     padding-top: 20px;
   }
-  .house {
+  .finish {
     position: relative;
-    width: 180px;
-    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 22px;
+    margin-bottom: 6px;
   }
-  .house :global(img) {
-    width: 100%;
-    height: auto;
+  .finish :global(.tree) {
+    width: auto;
+    pointer-events: none;
+  }
+  .end-sign {
+    text-decoration: none;
+    margin: 0 30px 0 130px; /* room on the left for the bunny to finish her walk */
+  }
+  .end-sign .board {
+    display: block;
+    font-family: var(--hand);
+    font-weight: 800;
+  }
+  .end-sign:hover .board,
+  .end-sign:focus-visible .board {
+    animation: wobble 0.6s ease;
+  }
+  .end-sign .post {
+    display: block;
+    height: 70px;
   }
   .end h2 {
     font-size: clamp(26px, 3.4vw, 36px);
@@ -994,6 +1031,23 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       right: 12px;
       bottom: 12px;
       font-size: 15px;
+    }
+    .finish {
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .finish :global(.tree) {
+      display: none;
+    }
+    .finish :global(img.tree:last-of-type) {
+      display: block;
+      height: 110px !important;
+    }
+    .end-sign {
+      margin: 0 4px 0 0;
+    }
+    .end-sign .board {
+      font-size: 20px;
     }
   }
 </style>

@@ -65,9 +65,9 @@ export const contact = {
 export const projects = [
   {
     id: 'good-bear-guide',
-    title: 'The Good Bear Guide',
+    title: 'Bears',
     sign: "The Bears' House",
-    blurb: 'Where a very good bear reads a very good book.',
+    blurb: 'Bears in pyjamas: at breakfast, on the ski slopes and at bedtime.',
     storyLink: '/story', // shows a "Read the story" button; delete this line if there's no story page
     beside: [{ file: 'friends/cookies.png', say: 'Nom nom nom.' }],
     after: [
@@ -77,8 +77,8 @@ export const projects = [
   },
   {
     id: 'pig-about-town',
-    title: 'Pig About Town',
-    sign: 'Pig About Town',
+    title: 'Pigs',
+    sign: 'Pig Lane',
     blurb: 'One pig, many errands, never a dull moment.',
     beside: [{ file: 'friends/dog.png', say: 'Woof! The pig went that way!' }],
     after: [
@@ -99,7 +99,7 @@ export const projects = [
   },
   {
     id: 'once-upon-a-time',
-    title: 'Once Upon a Time',
+    title: 'Fairy Tales',
     sign: 'Once Upon a Time',
     blurb: 'Princesses, fairies and little houses with big stories.',
     beside: [{ file: 'friends/pine-tree.png', say: 'Rustle rustle…' }],
@@ -110,7 +110,7 @@ export const projects = [
   },
   {
     id: 'little-neighbourhood',
-    title: 'Little Neighbourhood',
+    title: 'Around Town',
     sign: 'The Village',
     blurb: 'Canal houses, cake shops, snowy days and Dutch snacks.',
     beside: [
@@ -123,7 +123,7 @@ export const projects = [
 /*
  * The walk on the home page.
  *   guide:   the character who walks the path with you, and what they say
- *   ending:  the picture at the end of the path, with its heading and line
+ *   ending:  the signpost and trees at the end of the path, with its heading and line
  */
 export const walk = {
   guide: {
@@ -131,12 +131,13 @@ export const walk = {
     name: 'Moodle the bunny',
     hello: 'Hi! Follow me!',
     tap: "Hi, I'm Moodle! This way!",
-    end: 'Home again!',
+    end: "That's all for now!",
   },
   ending: {
-    file: 'friends/pink-house.png',
-    title: "Home again! That's the end of the path… for now.",
-    text: 'Want to make a book together?',
+    sign: 'Say hello', // the signpost at the end of the path, which links to the contact page
+    trees: ['friends/pine-tree.png', 'friends/little-tree.png', 'friends/pine-tree.png'],
+    title: "That's the end of the path… for now.",
+    text: 'Want to make something together?',
   },
 };
 
@@ -153,7 +154,7 @@ export const artwork = [
   {
     file: 'good-bear-story-time.jpg',
     title: 'Story Time',
-    caption: 'Papa Bear reads The Good Bear Guide in his big red armchair while Little Bear drifts off to sleep.',
+    caption: 'Papa Bear reads a bedtime book in his big red armchair while Little Bear drifts off to sleep.',
     project: 'good-bear-guide',
   },
   {
@@ -295,12 +296,12 @@ export const heroArt = 'good-bear-story-time.jpg';
  * ─────────────────────────────────────────────────────────────
  */
 export const story = {
-  title: 'The Good Bear Guide',
-  byline: 'Words and pictures by Molly Butler',
+  title: "Bedtime at the Bears' House",
+  byline: 'Pictures by Molly Butler',
   pages: [
     {
       art: 'good-bear-sunday-morning.jpg',
-      text: 'Little Bear wanted to be a good bear. So Mama Bear opened the Good Bear Guide.',
+      text: 'Little Bear wanted to be a very good bear. So Mama Bear wrote down some rules.',
     },
     {
       art: '',

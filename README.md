@@ -16,7 +16,7 @@ project groupings, and every piece of artwork with its title and caption.
 
 **The walk on the home page** is built from the same file: each project is a stop with a signpost
 (`sign`), and the characters standing along the path are listed under `beside` and `after`, each with
-what they say when tapped. Their drawings live in `artwork/friends/`. The bunny guide and the pink house
+what they say when tapped. Their drawings live in `artwork/friends/`. The bunny guide and the signpost
 at the end are set in `walk`. If someone wants a plain grid, `/work` shows every piece grouped by story.
 
 You can do all of this on the GitHub website: open the file, click the pencil icon to edit, and use

@@ -12,7 +12,7 @@ const label = (i: number) => (i === 0 ? 'Title page' : `Page ${i} of ${pages.len
 
 <Base
   title={story.title}
-  description={`${story.title}: a short picture book by ${site.name}, children's book illustrator.`}
+  description={`${story.title}: a little story in pictures by ${site.name}, children's book illustrator.`}
   current="story"
 >
   <header slot="header" class="story-bar">
@@ -29,7 +29,7 @@ const label = (i: number) => (i === 0 ? 'Title page' : `Page ${i} of ${pages.len
         <div class="page left endpaper" aria-hidden="true"></div>
         <div class="page right title-page">
           <div class="title-inner">
-            <p class="kicker hand">a picture book</p>
+            <p class="kicker hand">a little story in pictures</p>
             <p class="book-title hand">{story.title}</p>
             <svg class="squiggle" viewBox="0 0 200 14" aria-hidden="true"
               ><path d="M4 8 C 40 2, 80 14, 120 7 S 180 4, 196 8"></path></svg
