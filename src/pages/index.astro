@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import { site, projects, artwork, process, heroArt } from '../data/content';
+
+const hero = artwork.find((a) => a.file === heroArt) ?? artwork[0];
+const groups = projects
+  .map((p) => ({ ...p, pieces: artwork.filter((a) => a.project === p.id) }))
+  .filter((g) => g.pieces.length > 0);
+const withSketch = artwork.filter((a) => a.sketch);
+let n = 0; // running counter so tape colours and tilts alternate across the page
+---
+
+<Base current="work">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="hi hand">hi, I'm Molly! <span aria-hidden="true">✎</span></p>
+      <h1 id="hero-title">I draw <span class="mark">cosy</span> stories for small people.</h1>
+    </div>
+    <div class="hero-art">
+      <Print file={hero.file} title={hero.title} caption={hero.caption} size="hero" variant={0} eager group="hero" />
+      <p class="note hand" aria-hidden="true">
+        shh… story time
+        <svg width="60" height="30" viewBox="0 0 60 30"
+          ><path
+            d="M2 4 C 20 26, 40 26, 56 12 M56 12 l-10 1 M56 12 l-3 10"
+            stroke="currentColor"
+            stroke-width="2.5"
+            fill="none"
+            stroke-linecap="round"></path></svg
+        >
+      </p>
+    </div>
+    <div class="hero-more">
+      <p class="intro">{site.intro}</p>
+      <div class="btns">
+        <a class="btn solid" href="#work">See my work</a>
+        <a class="btn" href="/contact">Say hello</a>
+        <a class="btn" href="/story">Read the story <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="work wrap" aria-labelledby="work-title">
+    <h2 id="work-title" class="section-title">Favourite pages</h2>
+    <nav class="jump" aria-label="Stories and projects">
+      {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+    </nav>
+
+    {
+      groups.map((g) => (
+        <section class="group" id={g.id} aria-labelledby={`${g.id}-title`}>
+          <header class="group-head">
+            <h3 id={`${g.id}-title`}>{g.title}</h3>
+            <p>{g.blurb}</p>
+            {g.storyLink && (
+              <a class="story-link hand" href={g.storyLink}>
+                Read the story <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </header>
+          <div class="wall">
+            {g.pieces.map((a) => (
+              <Print file={a.file} title={a.title} caption={a.caption} variant={n++} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+
+  <section id="process" class="process wrap" aria-labelledby="process-title">
+    <h2 id="process-title" class="section-title">Process</h2>
+    <p class="lede">Every page starts as a pencil line.</p>
+
+    {
+      withSketch.map((a) => (
+        <div class="pair">
+          <Print file={a.sketch!} title="Pencil rough" caption={`Pencil sketch for ${a.title}`} variant={3} group="process" />
+          <div class="arrow hand" aria-hidden="true">
+            then…
+            <svg width="70" height="30" viewBox="0 0 70 30">
+              <path
+                d="M3 16 C 20 4, 40 26, 64 14 M64 14 l-10 -5 M64 14 l-8 8"
+                stroke="currentColor"
+                stroke-width="3"
+                fill="none"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <Print file={a.file} title={`${a.title}, finished`} caption={a.caption} variant={2} group="process" />
+        </div>
+      ))
+    }
+
+    <div class="wall sketches">
+      {process.map((p, i) => <Print file={p.file} title={p.title} caption={p.caption} size="small" variant={i} group="process" />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ── Hero ─────────────────────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-areas:
+      'text art'
+      'more art';
+    align-items: end;
+    column-gap: 56px;
+    padding-top: 36px;
+    padding-bottom: 64px;
+  }
+  .hero-text {
+    grid-area: text;
+  }
+  .hero-art {
+    grid-area: art;
+    position: relative;
+    justify-self: center;
+    align-self: center;
+    width: min(400px, 100%);
+  }
+  .hero-more {
+    grid-area: more;
+    align-self: start;
+  }
+  .hi {
+    font-size: 20px;
+    color: var(--red);
+  }
+  h1 {
+    font-size: clamp(34px, 4.6vw, 60px);
+    margin-top: 6px;
+  }
+  .mark {
+    background: linear-gradient(transparent 60%, var(--mustard) 60%, var(--mustard) 90%, transparent 90%);
+    padding: 0 4px;
+  }
+  .intro {
+    font-size: 19px;
+    color: var(--soft);
+    margin-top: 18px;
+    max-width: 460px;
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .note {
+    position: absolute;
+    left: -150px;
+    bottom: 110px;
+    font-size: 17px;
+    color: var(--blue);
+    transform: rotate(-8deg);
+  }
+  .note svg {
+    display: block;
+    margin: 4px 0 0 64px;
+  }
+
+  /* ── Gallery ──────────────────────────── */
+  .section-title {
+    font-size: clamp(32px, 4vw, 42px);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 10px;
+  }
+  .jump a {
+    font-family: var(--hand);
+    font-size: 15px;
+    text-decoration: none;
+    padding: 5px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 20px 16px 22px 14px;
+    background: var(--card);
+  }
+  .jump a:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .group {
+    padding-top: 46px;
+    scroll-margin-top: 10px;
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 34px;
+  }
+  .group-head h3 {
+    font-size: 27px;
+  }
+  .group-head p {
+    color: var(--soft);
+  }
+  .story-link {
+    color: var(--red);
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 40px;
+    align-items: start;
+  }
+
+  /* ── Process ──────────────────────────── */
+  .process {
+    padding-top: 90px;
+  }
+  .lede {
+    color: var(--soft);
+    margin: 6px 0 40px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 100px 1fr;
+    align-items: center;
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto 64px;
+  }
+  .arrow {
+    color: var(--red);
+    text-align: center;
+  }
+  .sketches {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+    justify-content: center;
+  }
+
+  /* ── Tablet ───────────────────────────── */
+  @media (max-width: 1000px) {
+    .wall {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px 32px;
+    }
+    .hero {
+      column-gap: 36px;
+    }
+    .note {
+      display: none;
+    }
+  }
+
+  /* ── Phone ────────────────────────────── */
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'text' 'art' 'more';
+      text-align: center;
+      padding-top: 14px;
+      padding-bottom: 48px;
+    }
+    h1 {
+      font-size: clamp(28px, 8vw, 40px);
+    }
+    .hero-art {
+      width: min(62%, 300px);
+      margin: 26px auto 8px;
+    }
+    .intro {
+      margin: 18px auto 0;
+      font-size: 17px;
+    }
+    .btns {
+      justify-content: center;
+      gap: 12px;
+    }
+    .btns .btn {
+      font-size: 15px;
+      padding: 9px 15px;
+    }
+  }
+  @media (max-width: 600px) {
+    .wall {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 0 6px;
+    }
+    .group-head {
+      margin-bottom: 26px;
+    }
+    .pair {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 0 6px;
+    }
+    .arrow svg {
+      transform: rotate(90deg);
+      margin: 0 auto;
+    }
+  }
+</style>

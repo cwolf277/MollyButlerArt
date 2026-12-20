@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+import { site } from '../data/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'work' | 'story' | 'about' | 'contact';
+}
+
+const { title, description = site.description, current } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.jpg', Astro.site ?? site.url).href;
+
+const nav = [
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'story', label: 'Story', href: '/story' },
+  { id: 'about', label: 'About', href: '/about' },
+  { id: 'contact', label: 'Contact', href: '/contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f7f0e2" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="logo" href="/" aria-label={`${site.name}, home`}>
+        <span class="badge" aria-hidden="true">{site.initials}</span>
+        <span>{site.name}</span>
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={current === item.id ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer wrap">
+      <p class="hand">Say hello: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p>
+        <a href={site.instagram.url} rel="me">Instagram {site.instagram.handle}</a>
+        <span aria-hidden="true"> · </span>
+        <span>© {new Date().getFullYear()} {site.name}</span>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    padding-top: 22px;
+    padding-bottom: 10px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--hand);
+    font-weight: 800;
+    font-size: 22px;
+    text-decoration: none;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2.5px solid var(--ink);
+    border-radius: 50% 46% 52% 48%;
+    font-size: 13px;
+    background: var(--card);
+    transform: rotate(-6deg);
+    transition: transform 0.3s;
+  }
+  .logo:hover .badge {
+    transform: rotate(8deg) scale(1.06);
+  }
+  nav ul {
+    display: flex;
+    gap: 4px 22px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    font-family: var(--hand);
+    font-size: 18px;
+    text-decoration: none;
+    position: relative;
+    padding: 6px 2px;
+  }
+  nav a[aria-current='page']::after,
+  nav a:hover::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: -2px;
+    height: 9px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 Q 25 1 50 5 T 98 4' stroke='%23c63d29' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+      no-repeat center/100% 100%;
+  }
+  .site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-top: 40px;
+    padding-top: 30px;
+    padding-bottom: 50px;
+    border-top: 2px dashed rgba(42, 37, 34, 0.25);
+    color: var(--soft);
+  }
+  .site-footer .hand {
+    font-size: 19px;
+    color: var(--ink);
+  }
+  @media (max-width: 560px) {
+    .site-header {
+      padding-top: 14px;
+      padding-bottom: 4px;
+    }
+    .logo {
+      font-size: 19px;
+    }
+    .badge {
+      width: 34px;
+      height: 34px;
+      font-size: 11px;
+    }
+    nav ul {
+      gap: 14px;
+    }
+    nav a {
+      font-size: 16px;
+    }
+  }
+</style>

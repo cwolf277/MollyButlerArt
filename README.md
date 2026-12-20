@@ -1,0 +1,28 @@
+# mollybutler.art
+
+Portfolio site for Molly Butler, children's book illustrator. Built with [Astro](https://astro.build), hosted on Vercel.
+
+## Updating the site
+
+Everything you'd want to change is in **`src/data/content.ts`**: her name, email, Instagram, the
+project groupings, and every piece of artwork with its title and caption.
+
+**To add a new piece of art:**
+
+1. Put the image in the `artwork/` folder (the biggest, best-quality version you have).
+2. In `src/data/content.ts`, copy one of the entries in `artwork` and change `file`, `title`,
+   `caption` and `project`.
+3. Commit. Vercel rebuilds the site automatically and makes the small, fast image sizes for you.
+
+You can do all of this on the GitHub website: open the file, click the pencil icon to edit, and use
+"Add file → Upload files" in the `artwork` folder.
+
+## Running it on a computer (optional)
+
+Needs [Node.js](https://nodejs.org) 22 or newer.
+
+```sh
+npm install
+npm run dev      # live preview at http://localhost:4321
+npm run build    # builds the finished site into dist/
+```
