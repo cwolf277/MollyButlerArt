@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/content';
+import Lightbox from '../components/Lightbox.astro';
 
 interface Props {
   title?: string;
@@ -78,6 +79,7 @@ const nav = [
         <span>© {new Date().getFullYear()} {site.name}</span>
       </p>
     </footer>
+    <Lightbox />
   </body>
 </html>
 
