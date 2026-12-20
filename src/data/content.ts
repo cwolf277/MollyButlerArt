@@ -38,8 +38,8 @@ export const projects = [
   },
   { id: 'pig-about-town', title: 'Pig About Town', blurb: 'One pig, many errands, never a dull moment.' },
   { id: 'by-the-sea', title: 'By the Sea', blurb: 'Salty air, small boats and very curious sea creatures.' },
-  { id: 'once-upon-a-castle', title: 'Once Upon a Castle', blurb: 'Princes, princesses and their unusual pets.' },
-  { id: 'little-neighbourhood', title: 'Little Neighbourhood', blurb: 'Canal houses, cake shops and the walk home.' },
+  { id: 'once-upon-a-time', title: 'Once Upon a Time', blurb: 'Princesses, fairies and little houses with big stories.' },
+  { id: 'little-neighbourhood', title: 'Little Neighbourhood', blurb: 'Canal houses, cake shops, snowy villages and Dutch snacks.' },
 ];
 
 /*
@@ -96,16 +96,34 @@ export const artwork = [
     project: 'by-the-sea',
   },
   {
+    file: 'sea-beach-day.jpg',
+    title: 'Beach Day',
+    caption: 'A happy frog in flowery swim shorts lounges on a beach towel under a spotty umbrella.',
+    project: 'by-the-sea',
+  },
+  {
     file: 'castle-tea-party-princess.jpg',
     title: 'Tea Party Princess',
     caption: 'A bunny princess in a pink gown enjoys a sandwich inside a golden picture frame.',
-    project: 'once-upon-a-castle',
+    project: 'once-upon-a-time',
   },
   {
     file: 'castle-princes-pet.jpg',
     title: "The Prince's Pet",
     caption: 'A young prince takes his pet crocodile for a walk on a leash beside the castle wall.',
-    project: 'once-upon-a-castle',
+    project: 'once-upon-a-time',
+  },
+  {
+    file: 'once-teacup-fairies.jpg',
+    title: 'Teacup Fairies',
+    caption: 'Three fairies stir up a giant cup of tea, tipping in sugar and a big green leaf.',
+    project: 'once-upon-a-time',
+  },
+  {
+    file: 'once-mushroom-cottage.jpg',
+    title: 'Mushroom Cottage',
+    caption: 'A girl reads on the roof of a mushroom-topped cottage while her friend does the washing in the river below.',
+    project: 'once-upon-a-time',
   },
   {
     file: 'town-canal-house.jpg',
@@ -117,6 +135,18 @@ export const artwork = [
     file: 'town-cake-shop.jpg',
     title: 'The Cake Shop',
     caption: 'A baker in a paper crown shows off layered birthday cakes in a pink shop window with a striped awning.',
+    project: 'little-neighbourhood',
+  },
+  {
+    file: 'town-snowy-village.jpg',
+    title: 'Snowy Village',
+    caption: 'Bunnies skate, sled and go ice fishing on a snowy winter day in their little village.',
+    project: 'little-neighbourhood',
+  },
+  {
+    file: 'town-dutch-snack-season.jpg',
+    title: 'Dutch Snack Season',
+    caption: 'Santa sits down to friets, a warm chocomel and a Bossche bol.',
     project: 'little-neighbourhood',
   },
   {

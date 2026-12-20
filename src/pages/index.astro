@@ -214,6 +214,10 @@ let n = 0; // running counter so tape colours and tilts alternate across the pag
     grid-template-columns: repeat(3, 1fr);
     gap: 48px 40px;
     align-items: start;
+    grid-auto-flow: row dense;
+  }
+  .wall > :global(.wide) {
+    grid-column: span 2;
   }
 
   /* ── Process ──────────────────────────── */
@@ -289,6 +293,9 @@ let n = 0; // running counter so tape colours and tilts alternate across the pag
       grid-template-columns: 1fr;
       gap: 40px;
       padding: 0 6px;
+    }
+    .wall > :global(.wide) {
+      grid-column: auto;
     }
     .group-head {
       margin-bottom: 26px;

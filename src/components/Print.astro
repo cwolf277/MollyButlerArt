@@ -18,12 +18,14 @@ interface Props {
 
 const { file, title, caption, size = 'card', variant = 0, group = 'work', eager = false, class: extra } = Astro.props;
 const img = art(file);
+// Landscape pieces get two columns in the gallery so they aren't shown tiny.
+const wide = size === 'card' && img.width / img.height > 1.25;
 
 // Responsive widths, never larger than the original file (no upscaling).
 const steps = [360, 540, 720, 960, 1280];
 const widths = [...new Set([...steps.filter((w) => w < img.width), img.width])];
 const sizes = {
-  card: '(max-width: 600px) 88vw, (max-width: 1000px) 44vw, 360px',
+  card: wide ? '(max-width: 600px) 88vw, (max-width: 1000px) 90vw, 760px' : '(max-width: 600px) 88vw, (max-width: 1000px) 44vw, 360px',
   small: '(max-width: 600px) 88vw, 300px',
   hero: '(max-width: 760px) 62vw, 400px',
 }[size];
@@ -35,7 +37,7 @@ const tilts = [-1.5, 1, -1, 1.5];
 ---
 
 <figure
-  class:list={['print', size, extra]}
+  class:list={['print', size, { wide }, extra]}
   style={`--tape:${tapes[variant % 4]};--tilt:${tilts[variant % 4]}deg`}
 >
   <span class="tape" aria-hidden="true"></span>
