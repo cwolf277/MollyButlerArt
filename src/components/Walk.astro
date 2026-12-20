@@ -30,14 +30,9 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
 
 <section class="walk wrap" id="walk" aria-label="A walk through Molly's illustrations">
   <svg class="trail" aria-hidden="true">
-    <defs>
-      <mask id="trail-reveal" maskUnits="userSpaceOnUse">
-        <path class="trail-mask" fill="none" stroke="#fff" stroke-width="70" stroke-linecap="round"></path>
-      </mask>
-    </defs>
     <path class="trail-edge"></path>
     <path class="trail-dirt"></path>
-    <path class="trail-steps" mask="url(#trail-reveal)"></path>
+    <path class="trail-steps"></path>
   </svg>
 
   <div class="walker" data-tap={walk.guide.tap} data-hello={walk.guide.hello} data-end={walk.guide.end}>
@@ -139,7 +134,6 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   const walk = document.querySelector<HTMLElement>('.walk')!;
   const svg = walk.querySelector<SVGSVGElement>('.trail')!;
   const dirt = walk.querySelector<SVGPathElement>('.trail-dirt')!;
-  const mask = walk.querySelector<SVGPathElement>('.trail-mask')!;
   const walker = walk.querySelector<HTMLElement>('.walker')!;
   const bun = walker.querySelector<HTMLButtonElement>('.bun')!;
   const phone = matchMedia('(max-width: 760px)');
@@ -148,7 +142,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) walk.classList.add('walk-ready');
 
   // ── The path ──────────────────────────────────────────────
-  type Geo = { top: number; len: number; table: [number, number][]; first: number; last: number };
+  type Geo = { top: number; route: [number, number][]; first: number; last: number; w: number; h: number };
   let geo: Geo | null = null;
 
   function layout(): Geo {
@@ -189,64 +183,108 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     svg.setAttribute('height', String(H));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
+    // Work out the route once: points along the path every few pixels, as [y, x].
+    // While scrolling we only look things up in this list, which is very cheap.
     const len = dirt.getTotalLength();
-    const table: [number, number][] = [];
-    for (let l = 0; l <= len; l += 6) table.push([l, dirt.getPointAtLength(l).y]);
-    return { top, len, table, first: pts[0][1], last: pts[pts.length - 1][1] };
+    const route: [number, number][] = [];
+    for (let l = 0; l <= len; l += 4) {
+      const p = dirt.getPointAtLength(l);
+      route.push([p.y, p.x]);
+    }
+    return { top, route, first: pts[0][1], last: pts[pts.length - 1][1], w: walker.offsetWidth, h: walker.offsetHeight };
   }
 
   // ── The guide walks along the path, staying at a steady height on screen ──
   let lastX: number | null = null;
   let face = 1;
+  let moving = false;
   let stopTimer = 0;
   let greeted = false;
   let saidBye = false;
+  let queued = false;
 
   function update() {
+    queued = false;
     if (!geo) return;
+    const { route } = geo;
     const target = Math.min(geo.last, Math.max(geo.first, scrollY + innerHeight * 0.62 - geo.top));
     let lo = 0;
-    let hi = geo.table.length - 1;
+    let hi = route.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (geo.table[mid][1] < target) lo = mid + 1;
+      if (route[mid][0] < target) lo = mid + 1;
       else hi = mid;
     }
-    const l = geo.table[lo][0];
-    const pt = dirt.getPointAtLength(l);
-    mask.style.strokeDasharray = String(geo.len);
-    mask.style.strokeDashoffset = String(geo.len - l);
+    const [y1, x1] = route[lo];
+    const [y0, x0] = route[Math.max(0, lo - 1)];
+    const t = y1 > y0 ? (target - y0) / (y1 - y0) : 1;
+    const x = x0 + (x1 - x0) * Math.min(1, Math.max(0, t));
+    const y = Math.min(y1, target);
 
-    if (lastX !== null && Math.abs(pt.x - lastX) > 0.5) face = pt.x < lastX ? -1 : 1;
-    lastX = pt.x;
-    const w = walker.offsetWidth;
-    const h = walker.offsetHeight;
-    walker.style.transform = `translate(${pt.x - w / 2}px, ${pt.y - h + 6}px)`;
-    walker.style.setProperty('--face', String(face));
-    walker.classList.add('moving');
+    if (lastX !== null && Math.abs(x - lastX) > 0.5) {
+      const f = x < lastX ? -1 : 1;
+      if (f !== face) {
+        face = f;
+        walker.style.setProperty('--face', String(face));
+      }
+    }
+    lastX = x;
+    walker.style.transform = `translate3d(${x - geo.w / 2}px, ${y - geo.h + 6}px, 0)`;
+
+    if (!moving) {
+      moving = true;
+      walker.classList.add('moving');
+    }
     clearTimeout(stopTimer);
-    stopTimer = window.setTimeout(() => walker.classList.remove('moving'), 160);
+    stopTimer = window.setTimeout(() => {
+      moving = false;
+      walker.classList.remove('moving');
+    }, 160);
 
     // one hello when the walk starts, one line at the end
     if (!greeted && target > geo.first + 40) {
       greeted = true;
       bubble(bun, walker.dataset.hello);
     }
-    if (!saidBye && l >= geo.len - 8) {
+    if (!saidBye && lo >= route.length - 3) {
       saidBye = true;
       bubble(bun, walker.dataset.end);
     }
   }
+  // at most one update per screen refresh, however many scroll events arrive
+  function requestUpdate() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  }
 
+  let relayoutQueued = false;
   function relayout() {
+    relayoutQueued = false;
     geo = layout();
     update();
   }
+  function requestRelayout() {
+    if (!relayoutQueued) {
+      relayoutQueued = true;
+      requestAnimationFrame(relayout);
+    }
+  }
   relayout();
-  addEventListener('load', relayout);
-  document.fonts?.ready.then(relayout);
-  new ResizeObserver(() => relayout()).observe(walk);
-  addEventListener('scroll', update, { passive: true });
+  addEventListener('load', requestRelayout);
+  document.fonts?.ready.then(requestRelayout);
+  let lastWidth = walk.clientWidth;
+  let lastHeight = walk.scrollHeight;
+  new ResizeObserver(() => {
+    // only redo the path when the walk really changed size
+    if (walk.clientWidth !== lastWidth || walk.scrollHeight !== lastHeight) {
+      lastWidth = walk.clientWidth;
+      lastHeight = walk.scrollHeight;
+      requestRelayout();
+    }
+  }).observe(walk);
+  addEventListener('scroll', requestUpdate, { passive: true });
 
   // ── Speech bubbles ────────────────────────────────────────
   function bubble(el: Element, text?: string, ms = 2400) {
@@ -396,6 +434,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     top: 0;
     pointer-events: none;
     overflow: visible;
+    contain: strict;
   }
   .trail-edge {
     fill: none;
