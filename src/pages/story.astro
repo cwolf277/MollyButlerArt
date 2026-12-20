@@ -1,11 +1,675 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { art } from '../lib/art';
+import { story, site } from '../data/content';
+
+type StoryPage = { art: string; text: string; placeholder?: string };
+const pages = story.pages as StoryPage[];
+const total = pages.length + 1; // + title page
+const label = (i: number) => (i === 0 ? 'Title page' : `Page ${i} of ${pages.length}`);
 ---
 
-<Base title="Story" current="story">
-  <section class="wrap" style="padding:80px 0 120px;text-align:center">
-    <h1>Story</h1>
-    <p style="margin-top:12px;color:var(--soft)">This page is coming soon.</p>
-    <p style="margin-top:28px"><a class="btn" href="/#work">Back to portfolio</a></p>
-  </section>
+<Base
+  title={story.title}
+  description={`${story.title}: a short picture book by ${site.name}, children's book illustrator.`}
+  current="story"
+>
+  <header slot="header" class="story-bar">
+    <a class="back hand" href="/#work"><span aria-hidden="true">←</span> Back to portfolio</a>
+    <span class="bar-title hand" aria-hidden="true">{story.title}</span>
+    <a class="bar-name hand" href="/">{site.name}</a>
+  </header>
+
+  <h1 class="sr-only">{story.title}</h1>
+
+  <div class="reader">
+    <div class="book" role="region" aria-roledescription="carousel" aria-label={story.title} tabindex="-1">
+      <section class="spread title-spread current" role="group" aria-roledescription="slide" aria-label={label(0)}>
+        <div class="page left endpaper" aria-hidden="true"></div>
+        <div class="page right title-page">
+          <div class="title-inner">
+            <p class="kicker hand">a picture book</p>
+            <p class="book-title hand">{story.title}</p>
+            <svg class="squiggle" viewBox="0 0 200 14" aria-hidden="true"
+              ><path d="M4 8 C 40 2, 80 14, 120 7 S 180 4, 196 8"></path></svg
+            >
+            <p class="byline">{story.byline}</p>
+            <p class="hint hand">
+              <span class="desk">Click the page or use the arrow keys</span>
+              <span class="phone">Swipe to turn the page</span>
+              <span aria-hidden="true"> →</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {
+        pages.map((p, i) => (
+          <section class="spread" role="group" aria-roledescription="slide" aria-label={label(i + 1)}>
+            <div class="page left art-page">
+              {p.art ? (
+                <div class="art-wrap">
+                  <Picture
+                    src={art(p.art)}
+                    alt={p.text}
+                    widths={[360, 540, 720, 960].filter((w) => w < art(p.art).width).concat(art(p.art).width)}
+                    sizes="(max-width: 760px) 90vw, 480px"
+                    formats={['avif', 'webp']}
+                    loading={i < 1 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ) : (
+                <div class="placeholder" role="img" aria-label={`Picture coming soon: ${p.placeholder ?? ''}`}>
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M8 40l4-12L32 8l8 8-20 20zM12 28l8 8M28 12l8 8" />
+                  </svg>
+                  <span class="ph-label hand">Picture coming soon</span>
+                  {p.placeholder && <span class="ph-desc">{p.placeholder}</span>}
+                </div>
+              )}
+            </div>
+            <div class="page right text-page">
+              <p class="line hand">{p.text}</p>
+              {i === pages.length - 1 && (
+                <div class="the-end">
+                  <p class="end hand">The End</p>
+                  <div class="end-btns">
+                    <button class="btn read-again" type="button">
+                      Read it again
+                    </button>
+                    <a class="btn solid" href="/#work">
+                      See more work
+                    </a>
+                  </div>
+                </div>
+              )}
+              <span class="folio" aria-hidden="true">
+                {i + 1}
+              </span>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <nav class="controls" aria-label="Turn the pages">
+      <button class="turn prev" type="button" aria-label="Previous page" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
+      </button>
+      <ol class="dots">
+        {
+          Array.from({ length: total }, (_, i) => (
+            <li>
+              <button class="dot" type="button" aria-label={`Go to ${label(i).toLowerCase()}`} aria-current={i === 0 ? 'step' : undefined} />
+            </li>
+          ))
+        }
+      </ol>
+      <button class="turn next" type="button" aria-label="Next page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
+      </button>
+    </nav>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
 </Base>
+
+<script>
+  const book = document.querySelector<HTMLElement>('.book')!;
+  const spreads = [...book.querySelectorAll<HTMLElement>('.spread')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.dot')];
+  const prev = document.querySelector<HTMLButtonElement>('.turn.prev')!;
+  const next = document.querySelector<HTMLButtonElement>('.turn.next')!;
+  const live = document.querySelector<HTMLElement>('[data-live]')!;
+  const phone = window.matchMedia('(max-width: 760px)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const N = spreads.length;
+  let cur = 0;
+  let busy = false;
+
+  function setCurrent(i: number, announce = true) {
+    cur = i;
+    spreads.forEach((s, j) => {
+      s.classList.toggle('current', j === i);
+      // On the open-book view only the visible spread can be reached by keyboard / screen reader.
+      s.inert = !phone.matches && j !== i;
+    });
+    dots.forEach((d, j) => (j === i ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current')));
+    prev.disabled = i === 0;
+    next.disabled = i === N - 1;
+    if (announce) live.textContent = spreads[i].getAttribute('aria-label') ?? '';
+  }
+
+  function go(i: number) {
+    if (i < 0 || i >= N || i === cur || busy) return;
+    if (phone.matches) {
+      book.scrollTo({ left: i * book.clientWidth, behavior: reduce.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    if (reduce.matches || Math.abs(i - cur) !== 1) setCurrent(i);
+    else flip(i);
+  }
+
+  // The page-turn: a "leaf" shows the old page on its front and the new page on its back,
+  // and rotates over the spine.
+  function flip(i: number) {
+    busy = true;
+    const forward = i > cur;
+    const from = spreads[cur];
+    const to = spreads[i];
+    const leaf = document.createElement('div');
+    leaf.className = `leaf ${forward ? 'forward' : 'backward'}`;
+    leaf.setAttribute('aria-hidden', 'true');
+    const front = from.querySelector(forward ? '.right' : '.left')!.cloneNode(true) as HTMLElement;
+    const back = to.querySelector(forward ? '.left' : '.right')!.cloneNode(true) as HTMLElement;
+    front.classList.add('face', 'front');
+    back.classList.add('face', 'back');
+    leaf.append(front, back);
+    book.append(leaf);
+
+    to.classList.add('under', forward ? 'hide-left' : 'hide-right');
+    from.classList.add(forward ? 'hide-right' : 'hide-left');
+
+    const anim = leaf.animate(
+      [
+        { transform: 'rotateY(0deg)', boxShadow: '0 0 0 rgba(0,0,0,0)' },
+        { transform: `rotateY(${forward ? -90 : 90}deg)`, boxShadow: '0 20px 40px rgba(40,25,10,.35)', offset: 0.5 },
+        { transform: `rotateY(${forward ? -180 : 180}deg)`, boxShadow: '0 0 0 rgba(0,0,0,0)' },
+      ],
+      { duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)' },
+    );
+    anim.onfinish = () => {
+      leaf.remove();
+      from.classList.remove('hide-left', 'hide-right');
+      to.classList.remove('under', 'hide-left', 'hide-right');
+      setCurrent(i);
+      busy = false;
+    };
+  }
+
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  document.querySelector('.read-again')?.addEventListener('click', () => go(0));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+
+  // Open book: click the right page to go forward, the left page to go back.
+  book.addEventListener('click', (e) => {
+    if (phone.matches) return;
+    const t = e.target as Element;
+    if (t.closest('a, button')) return;
+    if (t.closest('.right')) go(cur + 1);
+    else if (t.closest('.left')) go(cur - 1);
+  });
+
+  // Phone: the pages are a native swipe carousel; follow along as it scrolls.
+  let ticking = false;
+  book.addEventListener(
+    'scroll',
+    () => {
+      if (!phone.matches || ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const i = Math.round(book.scrollLeft / book.clientWidth);
+        if (i !== cur && i >= 0 && i < N) setCurrent(i);
+      });
+    },
+    { passive: true },
+  );
+
+  phone.addEventListener('change', () => {
+    if (phone.matches) book.scrollLeft = cur * book.clientWidth;
+    setCurrent(cur, false);
+  });
+
+  setCurrent(0, false);
+</script>
+
+<style>
+  /* ── Top bar: "Back to portfolio" always visible ─────────── */
+  .story-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px var(--gutter);
+    background: rgba(247, 240, 226, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 2px dashed rgba(42, 37, 34, 0.18);
+  }
+  .back {
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px 18px 12px 16px;
+    background: var(--card);
+    box-shadow: 2px 3px 0 var(--ink);
+  }
+  .back:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .bar-title {
+    font-weight: 800;
+    font-size: 19px;
+  }
+  .bar-name {
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--soft);
+  }
+
+  .reader {
+    padding: 26px var(--gutter) 30px;
+  }
+
+  /* ── Open book (computers and tablets) ────────────────────── */
+  .book {
+    position: relative;
+    margin: 0 auto;
+    width: min(1120px, 100%, calc((100dvh - 190px) * 1.5));
+    aspect-ratio: 3 / 2;
+    perspective: 2600px;
+    outline: none;
+  }
+  /* page edges peeking out under the open book */
+  .book::before {
+    content: '';
+    position: absolute;
+    inset: 6px -6px -8px;
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(0deg, #e8dcc6 0 2px, #f6efe1 2px 4px) left / 50% 100% no-repeat,
+      repeating-linear-gradient(0deg, #e8dcc6 0 2px, #f6efe1 2px 4px) right / 50% 100% no-repeat;
+    box-shadow: 0 24px 50px rgba(60, 40, 20, 0.22);
+  }
+  .spread {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    visibility: hidden;
+    z-index: 0;
+  }
+  .spread.current {
+    visibility: visible;
+    z-index: 1;
+  }
+  .spread.under {
+    visibility: visible;
+    z-index: 0;
+  }
+  .hide-left > .left,
+  .hide-right > .right {
+    visibility: hidden;
+  }
+
+  .page {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--card);
+    cursor: pointer;
+  }
+  .page.left {
+    border-radius: 10px 0 0 10px;
+    background-image: linear-gradient(to left, rgba(60, 40, 20, 0.16), rgba(60, 40, 20, 0) 9%);
+  }
+  .page.right {
+    border-radius: 0 10px 10px 0;
+    background-image: linear-gradient(to right, rgba(60, 40, 20, 0.16), rgba(60, 40, 20, 0) 9%);
+  }
+
+  /* artwork page: whole picture, never cropped */
+  .art-wrap {
+    position: absolute;
+    inset: 7% 8%;
+    display: grid;
+    place-items: center;
+  }
+  .art-wrap :global(picture) {
+    display: contents;
+  }
+  .art-wrap :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    box-shadow: 0 2px 8px rgba(60, 40, 20, 0.15);
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 9% 10%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 24px;
+    border: 3px dashed rgba(42, 37, 34, 0.3);
+    border-radius: 18px 22px 16px 20px;
+    background: repeating-linear-gradient(-45deg, rgba(244, 183, 192, 0.12) 0 14px, transparent 14px 28px);
+    color: var(--soft);
+  }
+  .placeholder svg {
+    width: 46px;
+    height: 46px;
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ph-label {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ph-desc {
+    font-size: 15px;
+    max-width: 260px;
+  }
+
+  /* text page */
+  .text-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10% 12%;
+    text-align: center;
+  }
+  .line {
+    font-size: clamp(20px, 2.2vw, 30px);
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .folio {
+    position: absolute;
+    bottom: 4%;
+    right: 7%;
+    font-family: var(--hand);
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .the-end {
+    margin-top: 28px;
+  }
+  .end {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--red);
+  }
+  .end-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  /* title spread */
+  .page.endpaper {
+    background-color: #f4d9d0;
+    background-image:
+      linear-gradient(to left, rgba(60, 40, 20, 0.18), rgba(60, 40, 20, 0) 9%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23c63d29' stroke-width='2' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M20 16l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z'/%3E%3C/g%3E%3Cg fill='%232f5fc0' opacity='.45'%3E%3Ccircle cx='66' cy='62' r='6'/%3E%3Ccircle cx='59' cy='53' r='2.6'/%3E%3Ccircle cx='66' cy='50' r='2.6'/%3E%3Ccircle cx='73' cy='53' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .title-page {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 8%;
+  }
+  .kicker {
+    color: var(--red);
+    font-size: 18px;
+  }
+  .book-title {
+    font-weight: 800;
+    font-size: clamp(34px, 4.2vw, 58px);
+    line-height: 1.05;
+    margin-top: 6px;
+  }
+  .squiggle {
+    width: 70%;
+    height: 14px;
+    margin: 12px auto 16px;
+    display: block;
+  }
+  .squiggle path {
+    fill: none;
+    stroke: var(--mustard);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .byline {
+    color: var(--soft);
+    font-size: 17px;
+  }
+  .hint {
+    margin-top: 34px;
+    color: var(--blue);
+    font-size: 17px;
+  }
+  .hint .phone {
+    display: none;
+  }
+
+  /* the turning leaf */
+  .book :global(.leaf) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 5;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .book :global(.leaf.forward) {
+    left: 50%;
+    transform-origin: left center;
+  }
+  .book :global(.leaf.backward) {
+    left: 0;
+    transform-origin: right center;
+  }
+  .book :global(.leaf .face) {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .book :global(.leaf .face.back) {
+    transform: rotateY(180deg);
+  }
+
+  /* ── Controls: progress dots + arrows ─────────────────────── */
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 26px;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .dot {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .dot::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+  .dot[aria-current]::before {
+    background: var(--red);
+    border-color: var(--red);
+    transform: scale(1.25);
+  }
+  .turn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    background: var(--card);
+    box-shadow: 2px 3px 0 var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .turn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .turn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  /* ── Phones: one page at a time, swipe to turn ───────────── */
+  @media (max-width: 760px) {
+    .bar-title {
+      display: none;
+    }
+    .back {
+      font-size: 15px;
+      padding: 5px 12px;
+    }
+    .reader {
+      padding: 14px 0 96px;
+    }
+    .book {
+      display: flex;
+      width: 100%;
+      aspect-ratio: auto;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      perspective: none;
+      overscroll-behavior-x: contain;
+    }
+    .book::-webkit-scrollbar {
+      display: none;
+    }
+    .book::before {
+      display: none;
+    }
+    .spread {
+      position: relative;
+      inset: auto;
+      flex: 0 0 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px;
+      visibility: visible;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    .page,
+    .page.left,
+    .page.right {
+      cursor: auto;
+      background-image: none;
+    }
+    .page.left {
+      border-radius: 12px 12px 0 0;
+      height: min(54dvh, 118vw);
+      box-shadow: 0 10px 24px rgba(60, 40, 20, 0.12);
+    }
+    .page.right {
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 14px 24px rgba(60, 40, 20, 0.12);
+    }
+    .art-wrap {
+      inset: 16px;
+    }
+    .text-page {
+      padding: 18px 22px 34px;
+    }
+    .line {
+      font-size: 20px;
+    }
+    .folio {
+      bottom: 10px;
+      right: 16px;
+      font-size: 13px;
+    }
+    .title-spread .endpaper {
+      display: none;
+    }
+    .title-page {
+      border-radius: 12px !important;
+      min-height: min(64dvh, 140vw);
+      background-image: none;
+    }
+    .hint .desk {
+      display: none;
+    }
+    .hint .phone {
+      display: inline;
+    }
+    .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      margin: 0;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(247, 240, 226, 0.95);
+      backdrop-filter: blur(6px);
+      border-top: 2px dashed rgba(42, 37, 34, 0.18);
+    }
+    .turn {
+      width: 42px;
+      height: 42px;
+    }
+    /* keep the footer clear of the fixed page controls */
+    :global(body) {
+      padding-bottom: 74px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book {
+      scroll-behavior: auto;
+    }
+  }
+</style>

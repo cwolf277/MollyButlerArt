@@ -146,3 +146,45 @@ export const process = [
 
 /* The big framed piece at the top of the home page (a file from `artwork` above). */
 export const heroArt = 'good-bear-story-time.jpg';
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  THE STORYBOOK PAGE (/story)
+ *
+ *  Each item in `pages` is one turn of the book: a picture and one line of text.
+ *    art:          image file name in /artwork. Leave it as '' to show a
+ *                  "picture coming soon" placeholder instead.
+ *    placeholder:  what the missing picture will show (only used when art is '')
+ *    text:         the line of the story for this page
+ *  The book opens on a title page made from `title` and `byline`.
+ *  The words below are placeholders: swap in the real story.
+ * ─────────────────────────────────────────────────────────────
+ */
+export const story = {
+  title: 'The Good Bear Guide',
+  byline: 'Words and pictures by Molly Butler',
+  pages: [
+    {
+      art: 'good-bear-sunday-morning.jpg',
+      text: 'Little Bear wanted to be a good bear. So Mama Bear opened the Good Bear Guide.',
+    },
+    {
+      art: '',
+      placeholder: 'Little Bear at the kitchen table behind a mountain of honey toast',
+      text: 'Rule one: a good bear always eats a good breakfast.',
+    },
+    {
+      art: 'good-bear-ski-day.jpg',
+      text: 'Rule two: a good bear goes outside, whatever the weather.',
+    },
+    {
+      art: '',
+      placeholder: 'Little Bear handing the very last honey cake to a small, surprised rabbit',
+      text: 'Rule three: a good bear shares, even the last honey cake.',
+    },
+    {
+      art: 'good-bear-story-time.jpg',
+      text: 'And the most important rule of all? A good bear never, ever misses a bedtime story.',
+    },
+  ],
+};

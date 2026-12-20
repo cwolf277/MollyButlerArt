@@ -47,6 +47,7 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {Astro.slots.has('header') ? <slot name="header" /> : (
     <header class="site-header wrap">
       <a class="logo" href="/" aria-label={`${site.name}, home`}>
         <span class="badge" aria-hidden="true">{site.initials}</span>
@@ -66,6 +67,7 @@ const nav = [
         </ul>
       </nav>
     </header>
+    )}
 
     <main id="main">
       <slot />
