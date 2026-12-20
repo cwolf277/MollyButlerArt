@@ -1,11 +1,192 @@
 ---
+import { Image, Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { art } from '../lib/art';
+import { about, site, walk } from '../data/content';
+
+const photo = about.photo ? art(about.photo) : null;
+const bunny = art(walk.guide.file);
 ---
 
-<Base title="About" current="about">
-  <section class="wrap" style="padding:80px 0 120px;text-align:center">
-    <h1>About</h1>
-    <p style="margin-top:12px;color:var(--soft)">This page is coming soon.</p>
-    <p style="margin-top:28px"><a class="btn" href="/">Back to portfolio</a></p>
+<Base
+  title="About"
+  description={`About ${site.name}, a children's book illustrator open to picture book commissions and representation.`}
+  current="about"
+>
+  <section class="about wrap">
+    <figure class="photo">
+      <span class="tape" aria-hidden="true"></span>
+      {
+        photo ? (
+          <Picture
+            src={photo}
+            alt={`${site.name}`}
+            widths={[320, 480, 640].filter((w) => w < photo.width).concat(photo.width)}
+            sizes="(max-width: 760px) 70vw, 380px"
+            formats={['avif', 'webp']}
+            loading="eager"
+          />
+        ) : (
+          <div class="stand-in">
+            <Image src={bunny} width={Math.min(bunny.width, 300)} alt="" loading="eager" />
+          </div>
+        )
+      }
+      <figcaption class="hand">{photo ? site.name : 'Molly (well, her bunny)'}</figcaption>
+    </figure>
+
+    <div class="text">
+      <p class="hi hand">nice to meet you!</p>
+      <h1>About me</h1>
+      {about.bio.map((para) => <p class="bio">{para}</p>)}
+
+      <h2 class="small-title">Things I love to draw</h2>
+      <ul class="loves">
+        {about.loves.map((l) => <li class="hand">{l}</li>)}
+      </ul>
+
+      <div class="open">
+        <h2 class="small-title">Open to</h2>
+        <ul>
+          {about.openTo.map((o) => <li>{o}</li>)}
+        </ul>
+        <div class="btns">
+          <a class="btn solid" href="/contact">Say hello</a>
+          <a class="btn" href="/">See my work</a>
+        </div>
+      </div>
+    </div>
   </section>
 </Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 64px;
+    align-items: start;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .photo {
+    position: relative;
+    margin: 20px 0 0;
+    background: var(--card);
+    padding: 14px 14px 16px;
+    box-shadow:
+      0 2px 3px rgba(0, 0, 0, 0.07),
+      0 14px 30px rgba(60, 40, 20, 0.14);
+    transform: rotate(-2deg);
+    max-width: 380px;
+    justify-self: center;
+    width: 100%;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .stand-in {
+    aspect-ratio: 4 / 5;
+    background: var(--pink);
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.35) 2px, transparent 2.5px);
+    background-size: 22px 22px;
+    display: grid;
+    place-items: end center;
+    padding-top: 30px;
+    overflow: hidden;
+  }
+  .stand-in :global(img) {
+    width: 62%;
+    margin-bottom: -6px;
+  }
+  .photo figcaption {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+  .hi {
+    color: var(--red);
+    font-size: 19px;
+  }
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    margin: 4px 0 18px;
+  }
+  .bio {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--soft);
+    max-width: 600px;
+  }
+  .bio + .bio {
+    margin-top: 14px;
+  }
+  .small-title {
+    font-size: 22px;
+    margin: 34px 0 12px;
+  }
+  .loves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .loves li {
+    font-size: 16px;
+    padding: 5px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 20px 16px 22px 14px;
+    background: var(--card);
+  }
+  .loves li:nth-child(4n + 1) {
+    background: #fbe3e7;
+  }
+  .loves li:nth-child(4n + 2) {
+    background: #e3f0e6;
+  }
+  .loves li:nth-child(4n + 3) {
+    background: #fcefcc;
+  }
+  .loves li:nth-child(4n) {
+    background: #e3e9f8;
+  }
+  .open {
+    margin-top: 36px;
+    padding: 6px 24px 24px;
+    border: 2.5px dashed rgba(42, 37, 34, 0.45);
+    border-radius: 18px 22px 16px 20px;
+    max-width: 520px;
+  }
+  .open .small-title {
+    margin-top: 18px;
+  }
+  .open ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 18px;
+  }
+  .open li + li {
+    margin-top: 4px;
+  }
+  .btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  @media (max-width: 760px) {
+    .about {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-top: 20px;
+    }
+    .photo {
+      width: 72%;
+      margin-top: 14px;
+    }
+    .bio {
+      font-size: 17px;
+    }
+  }
+</style>

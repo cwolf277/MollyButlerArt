@@ -20,8 +20,35 @@ export const site = {
   description:
     "Molly Butler is a children's book illustrator drawing cosy, funny characters in ink and soft colour. Open to picture book commissions.",
   url: 'https://mollybutler.art',
-  email: 'hello@mollybutler.art', // PLACEHOLDER: change to her real email
+  email: 'mollycbutler@gmail.com',
   instagram: { handle: '@moo_draws', url: 'https://www.instagram.com/moo_draws/' },
+};
+
+/*
+ * ABOUT PAGE (/about)
+ *   photo:    a photo of Molly in /artwork (e.g. 'molly.jpg'). Leave as '' to show her bunny instead.
+ *   bio:      a few short paragraphs. Each item in quotes is one paragraph.
+ *   loves:    things she loves to draw
+ *   openTo:   what she's open to (shown as a little list)
+ */
+export const about = {
+  photo: '',
+  bio: [
+    "Hi, I'm Molly! I'm a children's book illustrator who draws cosy, funny characters: bears in pyjamas, pigs in race cars, and the occasional teacup full of fairies.",
+    'I work in ink, watercolour, coloured pencil and digital paint, and I love pictures that hide a little joke or a small detail for children to find on the tenth read.',
+    "I'd love to help bring your story to life.",
+  ],
+  loves: ['Animals in clothes', 'Cosy interiors', 'Snowy days', 'Cake shops and Dutch snacks', 'Little houses with big stories'],
+  openTo: ['Picture book commissions', 'Representation by an agent'],
+};
+
+/*
+ * CONTACT FORM (/contact)
+ *   formspreeId:  the form ID from formspree.io (the part after /f/ in the form's address, e.g. 'xyzabcd').
+ *                 While it's '', sending the form opens the visitor's email app instead, addressed to `site.email`.
+ */
+export const contact = {
+  formspreeId: '',
 };
 
 /*
