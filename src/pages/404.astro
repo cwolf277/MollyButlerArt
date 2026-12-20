@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { art } from '../lib/art';
+import { walk } from '../data/content';
+
+const guide = art(walk.guide.file);
+---
+
+<Base title="Page not found">
+  <section class="lost wrap">
+    <div class="bunny"><Image src={guide} width={Math.min(guide.width, 240)} alt="" loading="eager" /></div>
+    <p class="hi hand">oops!</p>
+    <h1>This path doesn't go anywhere.</h1>
+    <p class="lede">The bunny looked everywhere, but this page isn't here. Let's head back.</p>
+    <div class="btns">
+      <a class="btn solid" href="/">Back to the walk</a>
+      <a class="btn" href="/work">See all the work</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .bunny {
+    width: 110px;
+    margin: 0 auto 12px;
+    transform: rotate(-8deg);
+  }
+  .bunny :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .hi {
+    color: var(--red);
+    font-size: 20px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    margin-top: 6px;
+  }
+  .lede {
+    color: var(--soft);
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  .btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+</style>

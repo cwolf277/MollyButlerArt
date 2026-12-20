@@ -5,6 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import Print from './Print.astro';
+import SketchSlider from './SketchSlider.astro';
 import { art } from '../lib/art';
 import { projects, artwork, walk } from '../data/content';
 
@@ -85,9 +86,13 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
                 </div>
               </div>
               <div class="pieces">
-                {s.pieces.map((a) => (
-                  <Print file={a.file} title={a.title} caption={a.caption} variant={n++} class="pop" />
-                ))}
+                {s.pieces.map((a) =>
+                  a.sketch ? (
+                    <SketchSlider file={a.file} sketch={a.sketch} title={a.title} caption={a.caption} variant={n++} class="pop" />
+                  ) : (
+                    <Print file={a.file} title={a.title} caption={a.caption} variant={n++} class="pop" />
+                  ),
+                )}
               </div>
             </div>
           </section>

@@ -14,7 +14,17 @@ const hero = artwork.find((a) => a.file === heroArt) ?? artwork[0];
       <h1 id="hero-title">I draw <span class="mark">cosy</span> stories for small people.</h1>
     </div>
     <div class="hero-art">
-      <Print file={hero.file} title={hero.title} caption={hero.caption} size="hero" variant={0} eager group="hero" />
+      <Print file={hero.file} title={hero.title} caption={hero.caption} size="hero" variant={0} eager group="hero">
+        {
+          hero.file === 'good-bear-story-time.jpg' && (
+            <div class="secrets">
+              <span class="dim" aria-hidden="true" />
+              <button class="spot lamp" type="button" aria-pressed="false" aria-label="Switch the lamp off" />
+              <button class="spot cub" type="button" aria-label="Peek at the sleeping little bear" />
+            </div>
+          )
+        }
+      </Print>
       <p class="note hand" aria-hidden="true">
         shh… story time
         <svg width="60" height="30" viewBox="0 0 60 30"
@@ -40,6 +50,31 @@ const hero = artwork.find((a) => a.file === heroArt) ?? artwork[0];
 
   <Walk />
 </Base>
+
+<script>
+  // Two little secrets in the bedtime picture: the lamp switches off, and the sleeping cub snores.
+  const secrets = document.querySelector<HTMLElement>('.secrets');
+  if (secrets) {
+    const lamp = secrets.querySelector<HTMLButtonElement>('.lamp')!;
+    const cub = secrets.querySelector<HTMLButtonElement>('.cub')!;
+    lamp.addEventListener('click', () => {
+      const off = secrets.classList.toggle('night');
+      lamp.setAttribute('aria-pressed', String(off));
+      lamp.setAttribute('aria-label', off ? 'Switch the lamp back on' : 'Switch the lamp off');
+    });
+    cub.addEventListener('click', () => {
+      ['z', 'z', 'Z'].forEach((letter, i) => {
+        const z = document.createElement('span');
+        z.className = 'zzz';
+        z.textContent = letter;
+        z.style.animationDelay = `${i * 0.35}s`;
+        z.style.fontSize = `${18 + i * 6}px`;
+        secrets.appendChild(z);
+        setTimeout(() => z.remove(), 2600);
+      });
+    });
+  }
+</script>
 
 <style>
   /* ── Hero ─────────────────────────────── */
@@ -103,6 +138,79 @@ const hero = artwork.find((a) => a.file === heroArt) ?? artwork[0];
   .note svg {
     display: block;
     margin: 4px 0 0 64px;
+  }
+
+  /* hidden taps on the bedtime picture (the box matches the picture inside the frame) */
+  .secrets {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    aspect-ratio: 392 / 523;
+    pointer-events: none;
+  }
+  .dim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 80% 45%, rgba(20, 22, 60, 0.35), rgba(20, 22, 60, 0.62));
+    mix-blend-mode: multiply;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .night .dim {
+    opacity: 1;
+  }
+  .spot {
+    position: absolute;
+    pointer-events: auto;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 40%;
+  }
+  .spot:focus-visible {
+    outline: 3px solid var(--mustard);
+    outline-offset: 2px;
+  }
+  .lamp {
+    left: 8%;
+    top: 6%;
+    width: 32%;
+    height: 34%;
+  }
+  .cub {
+    left: 58%;
+    top: 32%;
+    width: 30%;
+    height: 24%;
+  }
+  .secrets :global(.zzz) {
+    position: absolute;
+    left: 82%;
+    top: 30%;
+    font-family: var(--hand);
+    font-weight: 800;
+    color: #fff;
+    text-shadow:
+      0 0 0 var(--ink),
+      2px 2px 0 var(--ink);
+    -webkit-text-stroke: 1.5px var(--ink);
+    opacity: 0;
+    animation: snooze 1.8s ease-out forwards;
+  }
+  @keyframes snooze {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(-10deg);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(26px, -70px) rotate(12deg);
+    }
   }
 
   .plain {
