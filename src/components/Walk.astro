@@ -1,0 +1,955 @@
+---
+/*
+ * The walk on the home page: a winding path through each story group,
+ * with Molly's characters along the way. Everything comes from src/data/content.ts.
+ */
+import { Image } from 'astro:assets';
+import Print from './Print.astro';
+import { art } from '../lib/art';
+import { projects, artwork, walk } from '../data/content';
+
+type Friend = { file: string; say: string };
+type Stop = (typeof projects)[number] & { sign?: string; storyLink?: string; beside?: Friend[]; after?: Friend[] };
+
+const stops = (projects as Stop[])
+  .map((p) => ({ ...p, pieces: artwork.filter((a) => a.project === p.id) }))
+  .filter((s) => s.pieces.length > 0);
+
+const nameOf = (file: string) =>
+  file
+    .split('/')
+    .pop()!
+    .replace(/\.\w+$/, '')
+    .replace(/-/g, ' ');
+const guide = art(walk.guide.file);
+const house = art(walk.ending.file);
+const crossingHeights = [125, 100, 80];
+let n = 0; // running counter so tape colours and tilts alternate along the walk
+---
+
+<section class="walk wrap" id="walk" aria-label="A walk through Molly's illustrations">
+  <svg class="trail" aria-hidden="true">
+    <defs>
+      <mask id="trail-reveal" maskUnits="userSpaceOnUse">
+        <path class="trail-mask" fill="none" stroke="#fff" stroke-width="70" stroke-linecap="round"></path>
+      </mask>
+    </defs>
+    <path class="trail-edge"></path>
+    <path class="trail-dirt"></path>
+    <path class="trail-steps" mask="url(#trail-reveal)"></path>
+  </svg>
+
+  <div class="walker" data-tap={walk.guide.tap} data-hello={walk.guide.hello} data-end={walk.guide.end}>
+    <span class="shadow" aria-hidden="true"></span>
+    <button class="bun" type="button" aria-label={`Say hi to ${walk.guide.name}, your guide`}>
+      <Image src={guide} width={Math.min(guide.width, 180)} alt="" loading="eager" />
+    </button>
+  </div>
+
+  <div class="gate"><span class="follow hand">follow the bunny <span aria-hidden="true">↓</span></span></div>
+
+  {
+    stops.map((s, i) => {
+      const side = i % 2 ? 'right' : 'left';
+      const beside = s.beside ?? [];
+      const after = s.after ?? [];
+      return (
+        <>
+          <section class:list={['stop', side]} id={s.id} aria-labelledby={`${s.id}-sign`}>
+            <div class="lane">
+              {beside.map((f, k) => (
+                <button
+                  class="friend beside"
+                  type="button"
+                  data-say={f.say}
+                  aria-label={`Say hello to the ${nameOf(f.file)}`}
+                  style={`top:${beside.length === 1 ? 50 : 28 + (46 * k) / (beside.length - 1)}%`}
+                >
+                  <Image src={art(f.file)} width={Math.min(art(f.file).width, 200)} alt="" />
+                </button>
+              ))}
+            </div>
+            <div class="content">
+              <div class="sign-row">
+                <div class="sign">
+                  <h2 class="board" id={`${s.id}-sign`}>{s.sign ?? s.title}</h2>
+                  <span class="post" aria-hidden="true" />
+                </div>
+                <div class="note">
+                  <p class="hand">{s.blurb}</p>
+                  {s.storyLink && (
+                    <a class="btn" href={s.storyLink}>
+                      Knock to read the story <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+              <div class="pieces">
+                {s.pieces.map((a) => (
+                  <Print file={a.file} title={a.title} caption={a.caption} variant={n++} class="pop" />
+                ))}
+              </div>
+            </div>
+          </section>
+          {i < stops.length - 1 && (
+            <div class="crossing" data-from={side}>
+              {after.map((f, k) => (
+                <button
+                  class:list={['friend', 'cross', `spot-${k}`]}
+                  type="button"
+                  data-say={f.say}
+                  aria-label={`Say hello to the ${nameOf(f.file)}`}
+                  style={`--h:${crossingHeights[k] ?? 80}px`}
+                >
+                  <Image src={art(f.file)} width={Math.min(art(f.file).width, 320)} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      );
+    })
+  }
+
+  <div class="end">
+    <div class="house"><Image src={house} width={Math.min(house.width, 400)} alt="" /></div>
+    <h2>{walk.ending.title}</h2>
+    <p>{walk.ending.text}</p>
+    <div class="btns">
+      <a class="btn solid" href="/contact">Say hello</a>
+      <a class="btn" href="/story">Read The Good Bear Guide</a>
+      <a class="btn" href="/work">See all the work in one place</a>
+    </div>
+  </div>
+
+  <div class="counter" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"
+      ><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.7-6.3 3.7 1.5-7L2 9.3l7-.8z"></path></svg
+    >
+    <span><b class="found">0</b> / <b class="total">5</b> hidden stars</span>
+  </div>
+</section>
+
+<script>
+  const walk = document.querySelector<HTMLElement>('.walk')!;
+  const svg = walk.querySelector<SVGSVGElement>('.trail')!;
+  const dirt = walk.querySelector<SVGPathElement>('.trail-dirt')!;
+  const mask = walk.querySelector<SVGPathElement>('.trail-mask')!;
+  const walker = walk.querySelector<HTMLElement>('.walker')!;
+  const bun = walker.querySelector<HTMLButtonElement>('.bun')!;
+  const phone = matchMedia('(max-width: 760px)');
+
+  // pictures fade in as you reach them (only once the script runs, and not for reduced motion)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) walk.classList.add('walk-ready');
+
+  // ── The path ──────────────────────────────────────────────
+  type Geo = { top: number; len: number; table: [number, number][]; first: number; last: number };
+  let geo: Geo | null = null;
+
+  function layout(): Geo {
+    const wb = walk.getBoundingClientRect();
+    const top = wb.top + scrollY;
+    const W = walk.clientWidth;
+    const H = walk.scrollHeight;
+    const amp = phone.matches ? 5 : 24;
+    const rel = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - wb.left, y: r.top + scrollY - top, w: r.width, h: r.height };
+    };
+    const pts: [number, number][] = [];
+    const gate = rel(walk.querySelector('.gate')!);
+    pts.push([W / 2, gate.y + 30]);
+    walk.querySelectorAll('.stop').forEach((st) => {
+      const lane = rel(st.querySelector('.lane')!);
+      const s = rel(st);
+      const cx = lane.x + lane.w / 2;
+      const steps = Math.max(2, Math.round(s.h / (phone.matches ? 260 : 300)));
+      for (let k = 0; k <= steps; k++) {
+        const wiggle = k === 0 || k === steps ? 0 : k % 2 ? amp : -amp;
+        pts.push([cx + wiggle, s.y + 20 + ((s.h - 40) * k) / steps]);
+      }
+    });
+    const end = rel(walk.querySelector('.end .house')!);
+    pts.push([W / 2, end.y + end.h - 30]);
+
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const m = (y1 - y0) * 0.5;
+      d += ` C${x0} ${y0 + m}, ${x1} ${y1 - m}, ${x1} ${y1}`;
+    }
+    walk.querySelectorAll('.trail path').forEach((p) => p.setAttribute('d', d));
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const len = dirt.getTotalLength();
+    const table: [number, number][] = [];
+    for (let l = 0; l <= len; l += 6) table.push([l, dirt.getPointAtLength(l).y]);
+    return { top, len, table, first: pts[0][1], last: pts[pts.length - 1][1] };
+  }
+
+  // ── The guide walks along the path, staying at a steady height on screen ──
+  let lastX: number | null = null;
+  let face = 1;
+  let stopTimer = 0;
+  let greeted = false;
+  let saidBye = false;
+
+  function update() {
+    if (!geo) return;
+    const target = Math.min(geo.last, Math.max(geo.first, scrollY + innerHeight * 0.62 - geo.top));
+    let lo = 0;
+    let hi = geo.table.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (geo.table[mid][1] < target) lo = mid + 1;
+      else hi = mid;
+    }
+    const l = geo.table[lo][0];
+    const pt = dirt.getPointAtLength(l);
+    mask.style.strokeDasharray = String(geo.len);
+    mask.style.strokeDashoffset = String(geo.len - l);
+
+    if (lastX !== null && Math.abs(pt.x - lastX) > 0.5) face = pt.x < lastX ? -1 : 1;
+    lastX = pt.x;
+    const w = walker.offsetWidth;
+    const h = walker.offsetHeight;
+    walker.style.transform = `translate(${pt.x - w / 2}px, ${pt.y - h + 6}px)`;
+    walker.style.setProperty('--face', String(face));
+    walker.classList.add('moving');
+    clearTimeout(stopTimer);
+    stopTimer = window.setTimeout(() => walker.classList.remove('moving'), 160);
+
+    // one hello when the walk starts, one line at the end
+    if (!greeted && target > geo.first + 40) {
+      greeted = true;
+      bubble(bun, walker.dataset.hello);
+    }
+    if (!saidBye && l >= geo.len - 8) {
+      saidBye = true;
+      bubble(bun, walker.dataset.end);
+    }
+  }
+
+  function relayout() {
+    geo = layout();
+    update();
+  }
+  relayout();
+  addEventListener('load', relayout);
+  document.fonts?.ready.then(relayout);
+  new ResizeObserver(() => relayout()).observe(walk);
+  addEventListener('scroll', update, { passive: true });
+
+  // ── Speech bubbles ────────────────────────────────────────
+  function bubble(el: Element, text?: string, ms = 2400) {
+    if (!text) return;
+    walk.querySelectorAll('.bubble').forEach((b) => b.remove());
+    const wb = walk.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    b.style.left = `${r.left - wb.left + r.width / 2}px`;
+    b.style.top = `${r.top - wb.top - 12}px`;
+    walk.appendChild(b);
+    setTimeout(() => {
+      b.classList.add('out');
+      setTimeout(() => b.remove(), 300);
+    }, ms);
+  }
+  function hop(el: Element) {
+    el.classList.remove('hop');
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add('hop');
+  }
+
+  walk.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const friend = t.closest<HTMLElement>('.friend');
+    if (friend) {
+      hop(friend);
+      bubble(friend, friend.dataset.say);
+    }
+    const sign = t.closest('.sign');
+    if (sign) hop(sign);
+  });
+  bun.addEventListener('click', () => {
+    hop(walker);
+    bubble(bun, walker.dataset.tap);
+  });
+
+  // ── Treasure hunt: hidden stars ───────────────────────────
+  const STAR =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.7-6.3 3.7 1.5-7L2 9.3l7-.8z"/></svg>';
+  const crossings = walk.querySelectorAll<HTMLElement>('.crossing');
+  const stopsEls = walk.querySelectorAll<HTMLElement>('.stop');
+  const spots: [HTMLElement | null, string][] = [
+    [crossings[0], 'right:22%;bottom:40px'],
+    [stopsEls[1]?.querySelector('.lane'), 'top:80%;--outer:4px'],
+    [crossings[2], 'left:30%;top:26px'],
+    [stopsEls[3]?.querySelector('.content'), 'right:-6px;top:-12px'],
+    [walk.querySelector('.end .house'), 'right:-30px;top:30px'],
+  ];
+  const stars = spots.filter(([box]) => box);
+  const counter = walk.querySelector<HTMLElement>('.counter')!;
+  counter.querySelector('.total')!.textContent = String(stars.length);
+  let found = 0;
+
+  stars.forEach(([box, css], i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'star';
+    b.style.cssText = css;
+    b.innerHTML = STAR;
+    b.setAttribute('aria-label', `Hidden star ${i + 1}`);
+    b.addEventListener('click', () => {
+      if (b.classList.contains('got')) return;
+      b.classList.add('got');
+      b.disabled = true;
+      found++;
+      counter.hidden = false; // the counter only appears once someone finds their first star
+      counter.querySelector('.found')!.textContent = String(found);
+      hop(counter);
+      if (found === stars.length) celebrate();
+    });
+    box!.appendChild(b);
+  });
+
+  // a star always wins over the bunny, even when she's standing in front of it
+  document.addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element).closest('.star')) return;
+      const hit = [...walk.querySelectorAll<HTMLButtonElement>('.star:not(.got)')].find((s) => {
+        const r = s.getBoundingClientRect();
+        return e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
+      });
+      if (hit) {
+        e.stopPropagation();
+        e.preventDefault();
+        hit.click();
+      }
+    },
+    true,
+  );
+
+  function celebrate() {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.innerHTML = STAR;
+        c.style.left = `${Math.random() * 100}vw`;
+        c.style.animationDuration = `${1.6 + Math.random() * 1.6}s`;
+        c.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4200);
+      }
+    }
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.setAttribute('role', 'dialog');
+    t.setAttribute('aria-label', 'You found all the stars');
+    t.innerHTML = `<p class="toast-title">You found all ${stars.length} stars! <span aria-hidden="true">✨</span></p>
+      <p>Thanks for walking with me. Want to make a book together?</p>
+      <div class="toast-btns"><a class="btn solid" href="/contact">Say hello</a><button class="btn" type="button">Keep exploring</button></div>`;
+    t.querySelector('button')!.addEventListener('click', () => t.remove());
+    document.body.appendChild(t);
+    t.querySelector<HTMLElement>('a')!.focus();
+  }
+
+  // ── Pictures drift into place as you reach them ──────────
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      }),
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  walk.querySelectorAll('.pop').forEach((p) => io.observe(p));
+</script>
+
+<style>
+  .walk {
+    --lane: 240px;
+    --s: 1.45;
+    position: relative;
+    padding-bottom: 40px;
+  }
+
+  /* path */
+  .trail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .trail-edge {
+    fill: none;
+    stroke: #dcc9a6;
+    stroke-width: 40;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+  .trail-dirt {
+    fill: none;
+    stroke: #ecdec4;
+    stroke-width: 34;
+    stroke-linecap: round;
+  }
+  .trail-steps {
+    fill: none;
+    stroke: #8a7458;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1 16;
+  }
+
+  /* the guide */
+  .walker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 74px;
+    z-index: 5;
+    will-change: transform;
+  }
+  .bun {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform: scaleX(var(--face, 1));
+  }
+  .bun :global(img) {
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 100%;
+    animation: waddle 0.42s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .walker.moving .bun :global(img) {
+    animation-play-state: running;
+  }
+  .shadow {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -6px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(60, 40, 20, 0.18);
+  }
+  @keyframes waddle {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(5deg) translateY(-5px);
+    }
+  }
+
+  .gate {
+    position: relative;
+    height: 150px;
+  }
+  .follow {
+    position: absolute;
+    left: calc(50% + 52px);
+    top: 36px;
+    transform: rotate(-3deg);
+    color: var(--blue);
+    font-size: 18px;
+    background: var(--paper);
+    padding: 0 8px;
+    z-index: 2;
+  }
+
+  /* stops */
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--lane) 1fr;
+    z-index: 1;
+    padding: 10px 0 30px;
+    scroll-margin-top: 20px;
+  }
+  .stop.right {
+    grid-template-columns: 1fr var(--lane);
+  }
+  .stop.right .lane {
+    order: 2;
+  }
+  .lane {
+    position: relative;
+  }
+  .content {
+    padding-left: 10px;
+    min-width: 0;
+  }
+  .stop.right .content {
+    padding: 0 10px 0 0;
+  }
+  .sign-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-bottom: 34px;
+  }
+  .stop.right .sign-row {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .sign {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+    cursor: pointer;
+  }
+  .board {
+    background: var(--wood, #b97a45);
+    background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 3px, transparent 3px 9px);
+    color: #fff8ea;
+    font-size: 24px;
+    padding: 11px 38px 11px 20px;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    transform: rotate(-2deg);
+    clip-path: polygon(0 0, 89% 0, 100% 50%, 89% 100%, 0 100%);
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .stop.left .board {
+    padding: 11px 20px 11px 38px;
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 11% 100%, 0 50%);
+    transform: rotate(2deg);
+  }
+  .sign:hover .board,
+  .sign.hop .board {
+    animation: wobble 0.6s ease;
+  }
+  @keyframes wobble {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    25% {
+      rotate: -5deg;
+    }
+    60% {
+      rotate: 4deg;
+    }
+  }
+  .post {
+    width: 14px;
+    height: 44px;
+    background: #b97a45;
+    border: 3px solid var(--ink);
+    border-top: 0;
+    margin-top: -3px;
+  }
+  .note {
+    max-width: 420px;
+    padding-bottom: 6px;
+  }
+  .note p {
+    color: var(--soft);
+    font-size: 17px;
+  }
+  .note .btn {
+    margin-top: 12px;
+  }
+
+  .pieces {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 32px;
+    align-items: start;
+    grid-auto-flow: row dense;
+  }
+  .pieces > :global(.wide) {
+    grid-column: span 2;
+  }
+  /* pictures drift up into place, but only when the script is running */
+  .walk-ready :global(.pop) {
+    transition:
+      opacity 0.6s ease,
+      translate 0.6s ease,
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .walk-ready :global(.pop:not(.in)) {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  /* friends along the way */
+  .friend {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .friend :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .friend.beside {
+    width: 80px;
+  }
+  .stop.left .friend.beside {
+    left: -34px;
+  }
+  .stop.right .friend.beside {
+    right: -34px;
+  }
+  .crossing {
+    position: relative;
+    height: 260px;
+    z-index: 1;
+  }
+  .friend.cross {
+    height: calc(var(--h) * var(--s));
+  }
+  .friend.cross :global(img) {
+    height: 100%;
+    width: auto;
+  }
+  /* the path runs from this stop's lane to the next one's, so friends stand in the two free corners */
+  .crossing[data-from='left'] .spot-0 {
+    bottom: 0;
+    left: 4%;
+  }
+  .crossing[data-from='right'] .spot-0 {
+    bottom: 0;
+    right: 4%;
+  }
+  .crossing[data-from='left'] .spot-1 {
+    top: 0;
+    right: 20%;
+  }
+  .crossing[data-from='right'] .spot-1 {
+    top: 0;
+    left: 20%;
+  }
+  .crossing[data-from='left'] .spot-2 {
+    top: 30px;
+    right: 32%;
+  }
+  .crossing[data-from='right'] .spot-2 {
+    top: 30px;
+    left: 32%;
+  }
+  .spot-0 {
+    animation: sway 3s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+  .friend.hop,
+  .walker.hop .bun,
+  .sign.hop {
+    animation: jump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  @keyframes jump {
+    40% {
+      translate: 0 -26px;
+    }
+  }
+  .friend:focus-visible,
+  .bun:focus-visible,
+  :global(.star:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  /* ending */
+  .end {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding-top: 20px;
+  }
+  .house {
+    position: relative;
+    width: 180px;
+    margin: 0 auto;
+  }
+  .house :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .end h2 {
+    font-size: clamp(26px, 3.4vw, 36px);
+    margin-top: 20px;
+  }
+  .end p {
+    color: var(--soft);
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+
+  /* bubbles, stars, counter, celebration (created by the script) */
+  .walk :global(.bubble) {
+    position: absolute;
+    z-index: 30;
+    transform: translate(-50%, -100%);
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px 18px 14px 18px;
+    padding: 7px 13px;
+    font-family: var(--hand);
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+    box-shadow: 2px 3px 0 var(--ink);
+    pointer-events: none;
+    animation: pop 0.25s ease-out;
+  }
+  .walk :global(.bubble::after) {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-right: 2.5px solid var(--ink);
+    border-bottom: 2.5px solid var(--ink);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .walk :global(.bubble.out) {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  @keyframes pop {
+    from {
+      transform: translate(-50%, -100%) scale(0.6);
+      opacity: 0;
+    }
+  }
+  .walk :global(.star) {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    z-index: 6;
+    animation: twinkle 2.2s ease-in-out infinite;
+  }
+  .walk :global(.lane .star) {
+    left: auto;
+    right: auto;
+  }
+  .walk :global(.stop.left .lane .star) {
+    left: var(--outer, 4px);
+  }
+  .walk :global(.stop.right .lane .star) {
+    right: var(--outer, 4px);
+  }
+  .walk :global(.star svg),
+  .counter svg,
+  :global(.confetti svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: var(--mustard);
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .walk :global(.star.got) {
+    animation: none;
+    transform: scale(1.8);
+    opacity: 0;
+    transition:
+      transform 0.35s,
+      opacity 0.35s;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      transform: scale(1) rotate(0);
+    }
+    50% {
+      transform: scale(1.15) rotate(12deg);
+    }
+  }
+  .counter {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 2.5px solid var(--ink);
+    border-radius: 30px;
+    padding: 8px 16px 8px 10px;
+    font-family: var(--hand);
+    font-weight: 600;
+    font-size: 16px;
+    box-shadow: 3px 4px 0 var(--ink);
+  }
+  .counter[hidden] {
+    display: none;
+  }
+  .counter svg {
+    width: 24px;
+    height: 24px;
+  }
+  .counter.hop {
+    animation: jump 0.45s ease;
+  }
+  :global(.toast) {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    width: min(340px, calc(100vw - 40px));
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 24px 26px;
+    text-align: center;
+    box-shadow: 5px 6px 0 var(--ink);
+  }
+  :global(.toast .toast-title) {
+    font-family: var(--hand);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  :global(.toast p + p) {
+    color: var(--soft);
+    margin-top: 8px;
+  }
+  :global(.toast-btns) {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  :global(.confetti) {
+    position: fixed;
+    top: -30px;
+    z-index: 45;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(540deg);
+    }
+  }
+
+  /* tablet */
+  @media (max-width: 1000px) {
+    .walk {
+      --lane: 170px;
+      --s: 1.2;
+    }
+    .pieces {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .friend.beside {
+      width: 64px;
+    }
+  }
+
+  /* phone: a narrow lane down one edge, swooping across between stops */
+  @media (max-width: 760px) {
+    .walk {
+      --lane: 52px;
+      --s: 1;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    .walker {
+      width: 54px;
+    }
+    .content {
+      padding-left: 6px;
+    }
+    .stop.right .content {
+      padding: 0 6px 0 0;
+    }
+    .sign-row,
+    .stop.right .sign-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 26px;
+    }
+    .stop.right .sign-row {
+      align-items: flex-end;
+      text-align: right;
+    }
+    .board {
+      font-size: 20px;
+    }
+    .post {
+      height: 22px;
+    }
+    .pieces {
+      grid-template-columns: 1fr;
+      gap: 34px;
+    }
+    .pieces > :global(.wide) {
+      grid-column: auto;
+    }
+    .friend.beside {
+      display: none;
+    }
+    .crossing {
+      height: 170px;
+    }
+    .gate {
+      height: 120px;
+    }
+    .counter {
+      right: 12px;
+      bottom: 12px;
+      font-size: 15px;
+    }
+  }
+</style>

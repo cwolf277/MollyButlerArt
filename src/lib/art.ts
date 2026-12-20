@@ -1,11 +1,12 @@
 import type { ImageMetadata } from 'astro';
 
-// Every image in /artwork, keyed by file name.
-const files = import.meta.glob<{ default: ImageMetadata }>('/artwork/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
+// Every image in /artwork (and its subfolders), keyed by its path inside /artwork,
+// e.g. "town-cake-shop.jpg" or "friends/bunny.png".
+const files = import.meta.glob<{ default: ImageMetadata }>('/artwork/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
 
-const byName = new Map(Object.entries(files).map(([path, mod]) => [path.split('/').pop()!, mod.default]));
+const byName = new Map(Object.entries(files).map(([path, mod]) => [path.replace(/^\/artwork\//, ''), mod.default]));
 
 export function art(file: string): ImageMetadata {
   const img = byName.get(file);

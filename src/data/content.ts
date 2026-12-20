@@ -25,22 +25,93 @@ export const site = {
 };
 
 /*
- * Projects / stories. Each piece of art belongs to one of these,
- * and the portfolio is grouped in this order.
+ * Projects / stories. Each one is a stop on the walk on the home page,
+ * and a group on the "All work" page. They appear in this order.
  * (These groupings are placeholders: rename or regroup freely.)
+ *
+ *   sign:     what the wooden signpost on the walk says
+ *   blurb:    one line shown next to the signpost
+ *   beside:   little drawings standing beside the path at this stop (optional)
+ *   after:    characters standing in the gap after this stop (optional)
+ *             Each one has a `file` in /artwork/friends and what they `say` when tapped.
  */
 export const projects = [
   {
     id: 'good-bear-guide',
     title: 'The Good Bear Guide',
-    blurb: 'A bedtime story about a very good bear and an even sleepier cub.',
-    storyLink: '/story', // shows a "Read the story" link; delete this line if there's no story page
+    sign: "The Bears' House",
+    blurb: 'Where a very good bear reads a very good book.',
+    storyLink: '/story', // shows a "Read the story" button; delete this line if there's no story page
+    beside: [{ file: 'friends/cookies.png', say: 'Nom nom nom.' }],
+    after: [
+      { file: 'friends/giraffe.png', say: 'Mind your head!' },
+      { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
+    ],
   },
-  { id: 'pig-about-town', title: 'Pig About Town', blurb: 'One pig, many errands, never a dull moment.' },
-  { id: 'by-the-sea', title: 'By the Sea', blurb: 'Salty air, small boats and very curious sea creatures.' },
-  { id: 'once-upon-a-time', title: 'Once Upon a Time', blurb: 'Princesses, fairies and little houses with big stories.' },
-  { id: 'little-neighbourhood', title: 'Little Neighbourhood', blurb: 'Canal houses, cake shops, snowy villages and Dutch snacks.' },
+  {
+    id: 'pig-about-town',
+    title: 'Pig About Town',
+    sign: 'Pig About Town',
+    blurb: 'One pig, many errands, never a dull moment.',
+    beside: [{ file: 'friends/dog.png', say: 'Woof! The pig went that way!' }],
+    after: [
+      { file: 'friends/moose.png', say: "The water's lovely!" },
+      { file: 'friends/little-tree.png', say: "I'm not sad, just sleepy." },
+    ],
+  },
+  {
+    id: 'by-the-sea',
+    title: 'By the Sea',
+    sign: 'Down to the Sea',
+    blurb: 'Salty air, small boats and very curious sea creatures.',
+    beside: [{ file: 'friends/sundae.png', say: 'Quick, before I melt!' }],
+    after: [
+      { file: 'friends/goat.png', say: 'Nice day for a walk!' },
+      { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
+    ],
+  },
+  {
+    id: 'once-upon-a-time',
+    title: 'Once Upon a Time',
+    sign: 'Once Upon a Time',
+    blurb: 'Princesses, fairies and little houses with big stories.',
+    beside: [{ file: 'friends/pine-tree.png', say: 'Rustle rustle…' }],
+    after: [
+      { file: 'friends/snowman.png', say: "Brrr! Winter's this way." },
+      { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
+    ],
+  },
+  {
+    id: 'little-neighbourhood',
+    title: 'Little Neighbourhood',
+    sign: 'The Village',
+    blurb: 'Canal houses, cake shops, snowy days and Dutch snacks.',
+    beside: [
+      { file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' },
+      { file: 'friends/frog.png', say: 'Fancy a skate?' },
+    ],
+  },
 ];
+
+/*
+ * The walk on the home page.
+ *   guide:   the character who walks the path with you, and what they say
+ *   ending:  the picture at the end of the path, with its heading and line
+ */
+export const walk = {
+  guide: {
+    file: 'friends/bunny.png',
+    name: 'Moodle the bunny',
+    hello: 'Hi! Follow me!',
+    tap: "Hi, I'm Moodle! This way!",
+    end: 'Home again!',
+  },
+  ending: {
+    file: 'friends/pink-house.png',
+    title: "Home again! That's the end of the path… for now.",
+    text: 'Want to make a book together?',
+  },
+};
 
 /*
  * The artwork. Order here = order on the page.
@@ -62,6 +133,12 @@ export const artwork = [
     file: 'good-bear-sunday-morning.jpg',
     title: 'Sunday Morning',
     caption: 'Little Bear and Mama Bear in their pyjamas, with cereal, a cup of tea and the Sunday paper.',
+    project: 'good-bear-guide',
+  },
+  {
+    file: 'good-bear-ski-day.jpg',
+    title: 'Ski Day',
+    caption: 'Two bears in bobble hats and goggles whizz down a snowy mountain on their skis.',
     project: 'good-bear-guide',
   },
   {

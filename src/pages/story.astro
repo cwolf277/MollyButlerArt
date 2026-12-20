@@ -16,7 +16,7 @@ const label = (i: number) => (i === 0 ? 'Title page' : `Page ${i} of ${pages.len
   current="story"
 >
   <header slot="header" class="story-bar">
-    <a class="back hand" href="/#work"><span aria-hidden="true">←</span> Back to portfolio</a>
+    <a class="back hand" href="/"><span aria-hidden="true">←</span> Back to portfolio</a>
     <span class="bar-title hand" aria-hidden="true">{story.title}</span>
     <a class="bar-name hand" href="/">{site.name}</a>
   </header>
@@ -78,7 +78,7 @@ const label = (i: number) => (i === 0 ? 'Title page' : `Page ${i} of ${pages.len
                     <button class="btn read-again" type="button">
                       Read it again
                     </button>
-                    <a class="btn solid" href="/#work">
+                    <a class="btn solid" href="/work">
                       See more work
                     </a>
                   </div>
