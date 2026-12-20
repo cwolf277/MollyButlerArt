@@ -16,23 +16,23 @@ const bunny = art(walk.guide.file);
   <section class="about wrap">
     <figure class="photo">
       <span class="tape" aria-hidden="true"></span>
-      {
-        photo ? (
-          <Picture
-            src={photo}
-            alt={`${site.name}`}
-            widths={[320, 480, 640].filter((w) => w < photo.width).concat(photo.width)}
-            sizes="(max-width: 760px) 70vw, 380px"
-            formats={['avif', 'webp']}
-            loading="eager"
-          />
-        ) : (
-          <div class="stand-in">
-            <Image src={bunny} width={Math.min(bunny.width, 300)} alt="" loading="eager" />
-          </div>
-        )
-      }
-      <figcaption class="hand">{photo ? site.name : 'Molly (well, her bunny)'}</figcaption>
+      <div class="stand-in">
+        {
+          photo ? (
+            <Picture
+              class="portrait"
+              src={photo}
+              alt={`${site.name}, smiling, with long auburn hair`}
+              widths={[320, 480, 640].filter((w) => w < photo.width).concat(photo.width)}
+              sizes="(max-width: 760px) 60vw, 300px"
+              formats={['avif', 'webp']}
+              loading="eager"
+            />
+          ) : null
+        }
+        <Image class:list={['bunny', { peek: photo }]} src={bunny} width={Math.min(bunny.width, 300)} alt="" loading="eager" />
+      </div>
+      <figcaption class="hand">{photo ? `Hi, I'm ${site.name.split(' ')[0]}!` : 'Molly (well, her bunny)'}</figcaption>
     </figure>
 
     <div class="text">
@@ -95,9 +95,28 @@ const bunny = art(walk.guide.file);
     padding-top: 30px;
     overflow: hidden;
   }
-  .stand-in :global(img) {
+  .stand-in {
+    position: relative;
+  }
+  .stand-in :global(.bunny) {
     width: 62%;
     margin-bottom: -6px;
+  }
+  .stand-in :global(.portrait) {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 80%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px #fffdf8, 0 8px 18px rgba(60, 40, 20, 0.2);
+  }
+  .stand-in :global(.bunny.peek) {
+    position: absolute;
+    right: -4%;
+    bottom: -4px;
+    width: 30%;
+    transform: rotate(6deg);
   }
   .photo figcaption {
     margin-top: 10px;

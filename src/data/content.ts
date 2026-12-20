@@ -32,7 +32,7 @@ export const site = {
  *   openTo:   what she's open to (shown as a little list)
  */
 export const about = {
-  photo: '',
+  photo: 'molly.png',
   bio: [
     "Hi, I'm Molly! I'm a children's book illustrator who draws cosy, funny characters: bears in pyjamas, pigs in race cars, and the occasional teacup full of fairies.",
     'I work in ink, watercolour, coloured pencil and digital paint, and I love pictures that hide a little joke or a small detail for children to find on the tenth read.',
