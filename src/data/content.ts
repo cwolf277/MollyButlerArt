@@ -64,7 +64,7 @@ export const contact = {
  */
 export const projects = [
   {
-    id: 'good-bear-guide',
+    id: 'bears',
     title: 'Bears',
     sign: "The Bears' House",
     blurb: 'Bears in pyjamas: at breakfast, on the ski slopes and at bedtime.',
@@ -76,7 +76,7 @@ export const projects = [
     ],
   },
   {
-    id: 'pig-about-town',
+    id: 'pigs',
     title: 'Pigs',
     sign: 'Pig Lane',
     blurb: 'One pig, many errands, never a dull moment.',
@@ -98,7 +98,7 @@ export const projects = [
     ],
   },
   {
-    id: 'once-upon-a-time',
+    id: 'fairy-tales',
     title: 'Fairy Tales',
     sign: 'Once Upon a Time',
     blurb: 'Princesses, fairies and little houses with big stories.',
@@ -109,14 +109,22 @@ export const projects = [
     ],
   },
   {
-    id: 'little-neighbourhood',
+    id: 'around-town',
     title: 'Around Town',
     sign: 'The Village',
-    blurb: 'Canal houses, cake shops, snowy days and Dutch snacks.',
-    beside: [
-      { file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' },
-      { file: 'friends/frog.png', say: 'Fancy a skate?' },
+    blurb: 'Canal houses, cake shops and snowy days.',
+    beside: [{ file: 'friends/frog.png', say: 'Fancy a skate?' }],
+    after: [
+      { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
+      { file: 'friends/little-tree.png', say: "I'm not sad, just sleepy." },
     ],
+  },
+  {
+    id: 'food',
+    title: 'Food & Recipes',
+    sign: 'The Kitchen',
+    blurb: 'Family recipes, Dutch snacks and something tasty for everyone.',
+    beside: [{ file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' }],
   },
 ];
 
@@ -155,32 +163,32 @@ export const artwork = [
     file: 'good-bear-story-time.jpg',
     title: 'Story Time',
     caption: 'Papa Bear reads a bedtime book in his big red armchair while Little Bear drifts off to sleep.',
-    project: 'good-bear-guide',
+    project: 'bears',
   },
   {
     file: 'good-bear-sunday-morning.jpg',
     title: 'Sunday Morning',
     caption: 'Little Bear and Mama Bear in their pyjamas, with cereal, a cup of tea and the Sunday paper.',
-    project: 'good-bear-guide',
+    project: 'bears',
   },
   {
     file: 'good-bear-ski-day.jpg',
     title: 'Ski Day',
     caption: 'Two bears in bobble hats and goggles whizz down a snowy mountain on their skis.',
-    project: 'good-bear-guide',
+    project: 'bears',
   },
   {
     file: 'pig-full-speed.jpg',
     title: 'Full Speed Ahead',
     caption: 'A pig in racing goggles zooms off in a lightning-bolt car, with a little dog riding in the sidecar.',
-    project: 'pig-about-town',
+    project: 'pigs',
     sketch: 'pig-full-speed-sketch.jpg',
   },
   {
     file: 'pig-snow-day.jpg',
     title: 'Snow Day Shopping',
     caption: 'A pig bundled up in earmuffs and a pink scarf carries the groceries home through the snow.',
-    project: 'pig-about-town',
+    project: 'pigs',
   },
   {
     file: 'sea-afternoon-sail.jpg',
@@ -210,55 +218,61 @@ export const artwork = [
     file: 'castle-tea-party-princess.jpg',
     title: 'Tea Party Princess',
     caption: 'A bunny princess in a pink gown enjoys a sandwich inside a golden picture frame.',
-    project: 'once-upon-a-time',
+    project: 'fairy-tales',
   },
   {
     file: 'castle-princes-pet.jpg',
     title: "The Prince's Pet",
     caption: 'A young prince takes his pet crocodile for a walk on a leash beside the castle wall.',
-    project: 'once-upon-a-time',
+    project: 'fairy-tales',
   },
   {
     file: 'once-teacup-fairies.jpg',
     title: 'Teacup Fairies',
     caption: 'Three fairies stir up a giant cup of tea, tipping in sugar and a big green leaf.',
-    project: 'once-upon-a-time',
+    project: 'fairy-tales',
   },
   {
     file: 'once-mushroom-cottage.jpg',
     title: 'Mushroom Cottage',
     caption: 'A girl reads on the roof of a mushroom-topped cottage while her friend does the washing in the river below.',
-    project: 'once-upon-a-time',
+    project: 'fairy-tales',
   },
   {
     file: 'town-canal-house.jpg',
     title: 'Canal House',
     caption: 'A girl lowers a basket from the window of a tall Dutch canal house to a friend waiting below.',
-    project: 'little-neighbourhood',
+    project: 'around-town',
   },
   {
     file: 'town-cake-shop.jpg',
     title: 'The Cake Shop',
     caption: 'A baker in a paper crown shows off layered birthday cakes in a pink shop window with a striped awning.',
-    project: 'little-neighbourhood',
+    project: 'around-town',
   },
   {
     file: 'town-snowy-village.jpg',
     title: 'Snowy Village',
     caption: 'Bunnies skate, sled and go ice fishing on a snowy winter day in their little village.',
-    project: 'little-neighbourhood',
+    project: 'around-town',
   },
   {
     file: 'town-dutch-snack-season.jpg',
     title: 'Dutch Snack Season',
     caption: 'Santa sits down to friets, a warm chocomel and a Bossche bol.',
-    project: 'little-neighbourhood',
+    project: 'food',
+  },
+  {
+    file: 'food-mummys-famous-guac.jpg',
+    title: "Mummy's Famous Guac",
+    caption: 'A hand-lettered watercolour recipe for guacamole: chop the onion and tomatoes, mash the avocado, add lemon juice and salt, and enjoy with your favourite chips.',
+    project: 'food',
   },
   {
     file: 'town-after-tennis.jpg',
     title: 'After Tennis',
     caption: 'A big sister with her tennis racket walks her little brother home, juice in hand.',
-    project: 'little-neighbourhood',
+    project: 'around-town',
   },
 ];
 

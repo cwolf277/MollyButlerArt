@@ -184,9 +184,12 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       }
     });
     // the path ends just beside the final signpost
+    // the path ends just beside the final signpost, on the side it arrives from
     const post = rel(walk.querySelector('.end-sign .post')!);
     const board = rel(walk.querySelector('.end-sign .board')!);
-    pts.push([board.x - 34, post.y + post.h - 4]);
+    const stopEls = walk.querySelectorAll('.stop');
+    const fromRight = stopEls[stopEls.length - 1]?.classList.contains('right');
+    pts.push([fromRight ? board.x + board.w + 34 : board.x - 34, post.y + post.h - 4]);
 
     let d = `M${pts[0][0]} ${pts[0][1]}`;
     for (let i = 1; i < pts.length; i++) {
@@ -768,7 +771,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   }
   .end-sign {
     text-decoration: none;
-    margin: 0 30px 0 130px; /* room on the left for the bunny to finish her walk */
+    margin: 0 130px; /* room either side for the bunny to finish her walk */
   }
   .end-sign .board {
     display: block;
@@ -1032,19 +1035,11 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       bottom: 12px;
       font-size: 15px;
     }
-    .finish {
-      justify-content: flex-end;
-      gap: 10px;
-    }
     .finish :global(.tree) {
       display: none;
     }
-    .finish :global(img.tree:last-of-type) {
-      display: block;
-      height: 110px !important;
-    }
     .end-sign {
-      margin: 0 4px 0 0;
+      margin: 0 auto;
     }
     .end-sign .board {
       font-size: 20px;
