@@ -223,11 +223,10 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   let saidBye = false;
   let queued = false;
 
-  function update() {
-    queued = false;
-    if (!geo) return;
-    const { route } = geo;
-    const target = Math.min(geo.last, Math.max(geo.first, scrollY + innerHeight * 0.62 - geo.top));
+  // Where the guide stands for a given scroll position: on the path, about 62% down the screen.
+  function pointAt(scrollTop: number, viewH: number) {
+    const { route } = geo!;
+    const target = Math.min(geo!.last, Math.max(geo!.first, scrollTop + viewH * 0.62 - geo!.top));
     let lo = 0;
     let hi = route.length - 1;
     while (lo < hi) {
@@ -238,8 +237,40 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     const [y1, x1] = route[lo];
     const [y0, x0] = route[Math.max(0, lo - 1)];
     const t = y1 > y0 ? (target - y0) / (y1 - y0) : 1;
-    const x = x0 + (x1 - x0) * Math.min(1, Math.max(0, t));
-    const y = Math.min(y1, target);
+    return { x: x0 + (x1 - x0) * Math.min(1, Math.max(0, t)), y: Math.min(y1, target), lo, target };
+  }
+  const place = (x: number, y: number) => `translate3d(${(x - geo!.w / 2).toFixed(1)}px, ${(y - geo!.h + 6).toFixed(1)}px, 0)`;
+
+  // Where the browser supports it, hand the whole route to the browser as a scroll-linked animation.
+  // It then moves the guide in step with the scroll itself, so she never lags behind on phones.
+  const Timeline = (window as unknown as { ScrollTimeline?: new (o: object) => AnimationTimeline }).ScrollTimeline;
+  let scrollAnim: Animation | null = null;
+  function buildScrollAnimation() {
+    scrollAnim?.cancel();
+    scrollAnim = null;
+    if (!Timeline || !geo) return;
+    const root = document.scrollingElement as HTMLElement;
+    const max = root.scrollHeight - root.clientHeight;
+    if (max <= 0) return;
+    const frames: Keyframe[] = [];
+    for (let s = 0; s < max; s += 20) {
+      const pt = pointAt(s, root.clientHeight);
+      frames.push({ offset: s / max, transform: place(pt.x, pt.y) });
+    }
+    const end = pointAt(max, root.clientHeight);
+    frames.push({ offset: 1, transform: place(end.x, end.y) });
+    try {
+      scrollAnim = walker.animate(frames, { timeline: new Timeline({ source: root, axis: 'block' }), fill: 'both', easing: 'linear' } as KeyframeAnimationOptions);
+    } catch {
+      scrollAnim = null;
+    }
+  }
+
+  function update() {
+    queued = false;
+    if (!geo) return;
+    const root = document.scrollingElement as HTMLElement;
+    const { x, y, lo, target } = pointAt(root.scrollTop, root.clientHeight);
 
     if (lastX !== null && Math.abs(x - lastX) > 0.5) {
       const f = x < lastX ? -1 : 1;
@@ -249,7 +280,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       }
     }
     lastX = x;
-    walker.style.transform = `translate3d(${x - geo.w / 2}px, ${y - geo.h + 6}px, 0)`;
+    if (!scrollAnim) walker.style.transform = place(x, y);
 
     if (!moving) {
       moving = true;
@@ -266,7 +297,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       greeted = true;
       bubble(bun, walker.dataset.hello);
     }
-    if (!saidBye && lo >= route.length - 3) {
+    if (!saidBye && lo >= geo.route.length - 3) {
       saidBye = true;
       bubble(bun, walker.dataset.end);
     }
@@ -283,6 +314,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   function relayout() {
     relayoutQueued = false;
     geo = layout();
+    buildScrollAnimation();
     update();
   }
   function requestRelayout() {
@@ -315,9 +347,14 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     const b = document.createElement('div');
     b.className = 'bubble';
     b.textContent = text;
-    b.style.left = `${r.left - wb.left + r.width / 2}px`;
-    b.style.top = `${r.top - wb.top - 12}px`;
     walk.appendChild(b);
+    // keep the whole bubble on screen, with its little tail still pointing at whoever is talking
+    const bw = b.offsetWidth;
+    const centre = r.left + r.width / 2;
+    const left = Math.min(Math.max(8, centre - bw / 2), document.documentElement.clientWidth - 8 - bw);
+    b.style.left = `${left - wb.left + bw / 2}px`;
+    b.style.top = `${r.top - wb.top - 12}px`;
+    b.style.setProperty('--tail', `${Math.min(bw - 16, Math.max(16, centre - left))}px`);
     setTimeout(() => {
       b.classList.add('out');
       setTimeout(() => b.remove(), 300);
@@ -815,7 +852,10 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     font-family: var(--hand);
     font-weight: 600;
     font-size: 16px;
-    white-space: nowrap;
+    line-height: 1.25;
+    width: max-content;
+    max-width: min(240px, calc(100vw - 16px));
+    text-align: center;
     box-shadow: 2px 3px 0 var(--ink);
     pointer-events: none;
     animation: pop 0.25s ease-out;
@@ -823,7 +863,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
   .walk :global(.bubble::after) {
     content: '';
     position: absolute;
-    left: 50%;
+    left: var(--tail, 50%);
     bottom: -11px;
     width: 14px;
     height: 14px;
