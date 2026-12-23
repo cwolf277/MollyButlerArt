@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-const pages = ['/', '/work', '/story', '/about', '/contact'];
+const pages = ['/', '/work', '/about', '/contact'];
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://mollybutler.art');

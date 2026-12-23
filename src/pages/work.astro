@@ -11,15 +11,15 @@ const withSketch = artwork.filter((a) => a.sketch);
 let n = 0; // running counter so tape colours and tilts alternate across the page
 ---
 
-<Base title="All work" description="All of Molly Butler's children's book illustrations in one place, grouped by story." current="work">
+<Base title="All work" description="All of Molly Butler's children's book illustrations in one place, grouped by theme." current="work">
   <section class="page-head wrap">
     <p class="hi hand">everything in one place</p>
     <h1>All work</h1>
-    <p class="lede">Every piece, grouped by story. Prefer the scenic route? <a href="/">Take the walk</a>.</p>
+    <p class="lede">Every piece, grouped by theme. Prefer the scenic route? <a href="/">Take the walk</a>.</p>
   </section>
 
   <section id="work" class="work wrap" aria-labelledby="work-title">
-    <h2 id="work-title" class="sr-only">Illustrations by story</h2>
+    <h2 id="work-title" class="sr-only">Illustrations by theme</h2>
     <nav class="jump" aria-label="Stories and projects">
       {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
     </nav>
@@ -30,11 +30,6 @@ let n = 0; // running counter so tape colours and tilts alternate across the pag
           <header class="group-head">
             <h3 id={`${g.id}-title`}>{g.title}</h3>
             <p>{g.blurb}</p>
-            {g.storyLink && (
-              <a class="story-link hand" href={g.storyLink}>
-                Read the story <span aria-hidden="true">→</span>
-              </a>
-            )}
           </header>
           <div class="wall">
             {g.pieces.map((a) => (

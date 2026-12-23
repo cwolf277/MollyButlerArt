@@ -6,7 +6,7 @@ import Lightbox from '../components/Lightbox.astro';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'work' | 'story' | 'about' | 'contact';
+  current?: 'work' | 'about' | 'contact';
 }
 
 const { title, description = site.description, current } = Astro.props;
@@ -16,7 +16,6 @@ const ogImage = new URL('/og.jpg', Astro.site ?? site.url).href;
 
 const nav = [
   { id: 'work', label: 'Work', href: '/work' },
-  { id: 'story', label: 'Story', href: '/story' },
   { id: 'about', label: 'About', href: '/about' },
   { id: 'contact', label: 'Contact', href: '/contact' },
 ];

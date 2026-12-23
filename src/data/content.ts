@@ -68,7 +68,6 @@ export const projects = [
     title: 'Bears',
     sign: "The Bears' House",
     blurb: 'Bears in pyjamas: at breakfast, on the ski slopes and at bedtime.',
-    storyLink: '/story', // shows a "Read the story" button; delete this line if there's no story page
     beside: [{ file: 'friends/cookies.png', say: 'Nom nom nom.' }],
     after: [
       { file: 'friends/giraffe.png', say: 'Mind your head!' },
@@ -112,7 +111,7 @@ export const projects = [
     id: 'around-town',
     title: 'Around Town',
     sign: 'The Village',
-    blurb: 'Canal houses, cake shops and snowy days.',
+    blurb: 'Canal houses, snowy days and the walk home.',
     beside: [{ file: 'friends/frog.png', say: 'Fancy a skate?' }],
     after: [
       { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
@@ -123,7 +122,7 @@ export const projects = [
     id: 'food',
     title: 'Food & Recipes',
     sign: 'The Kitchen',
-    blurb: 'Family recipes, Dutch snacks and something tasty for everyone.',
+    blurb: 'Family recipes, cake shops and Dutch snacks.',
     beside: [{ file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' }],
   },
 ];
@@ -248,7 +247,7 @@ export const artwork = [
     file: 'town-cake-shop.jpg',
     title: 'The Cake Shop',
     caption: 'A baker in a paper crown shows off layered birthday cakes in a pink shop window with a striped awning.',
-    project: 'around-town',
+    project: 'food',
   },
   {
     file: 'town-snowy-village.jpg',
@@ -295,45 +294,3 @@ export const process = [
 
 /* The big framed piece at the top of the home page (a file from `artwork` above). */
 export const heroArt = 'good-bear-story-time.jpg';
-
-/*
- * ─────────────────────────────────────────────────────────────
- *  THE STORYBOOK PAGE (/story)
- *
- *  Each item in `pages` is one turn of the book: a picture and one line of text.
- *    art:          image file name in /artwork. Leave it as '' to show a
- *                  "picture coming soon" placeholder instead.
- *    placeholder:  what the missing picture will show (only used when art is '')
- *    text:         the line of the story for this page
- *  The book opens on a title page made from `title` and `byline`.
- *  The words below are placeholders: swap in the real story.
- * ─────────────────────────────────────────────────────────────
- */
-export const story = {
-  title: "Bedtime at the Bears' House",
-  byline: 'Pictures by Molly Butler',
-  pages: [
-    {
-      art: 'good-bear-sunday-morning.jpg',
-      text: 'Little Bear wanted to be a very good bear. So Mama Bear wrote down some rules.',
-    },
-    {
-      art: '',
-      placeholder: 'Little Bear at the kitchen table behind a mountain of honey toast',
-      text: 'Rule one: a good bear always eats a good breakfast.',
-    },
-    {
-      art: 'good-bear-ski-day.jpg',
-      text: 'Rule two: a good bear goes outside, whatever the weather.',
-    },
-    {
-      art: '',
-      placeholder: 'Little Bear handing the very last honey cake to a small, surprised rabbit',
-      text: 'Rule three: a good bear shares, even the last honey cake.',
-    },
-    {
-      art: 'good-bear-story-time.jpg',
-      text: 'And the most important rule of all? A good bear never, ever misses a bedtime story.',
-    },
-  ],
-};
