@@ -34,9 +34,9 @@ export const site = {
 export const about = {
   photo: 'molly.png',
   bio: [
-    "Hi, I'm Molly! I'm a children's book illustrator who draws cosy, funny characters: bears in pyjamas, pigs in race cars, and the occasional teacup full of fairies.",
-    'I work in ink, watercolour, coloured pencil and digital paint, and I love pictures that hide a little joke or a small detail for children to find on the tenth read.',
-    "I'd love to help bring your story to life.",
+    "Hi, I'm Molly! I'm an illustrator based in Vancouver, and I love drawing whimsical things: bears in pyjamas, pigs in race cars and the occasional teacup full of fairies.",
+    "I studied English literature and I'm always reading. Drawing started as a hobby that I taught myself, and it has grown from there.",
+    "I work in ink, watercolour, coloured pencil and digital paint, and I'd love to help bring a story to life.",
   ],
   loves: ['Animals in clothes', 'Cosy interiors', 'Snowy days', 'Cake shops and Dutch snacks', 'Little houses with big stories'],
   openTo: ['Picture book commissions', 'Representation by an agent'],
