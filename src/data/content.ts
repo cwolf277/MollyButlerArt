@@ -65,9 +65,9 @@ export const contact = {
 export const projects = [
   {
     id: 'bears',
-    title: 'Bears',
+    title: 'Cosy Days',
     sign: "The Bears' House",
-    blurb: 'Bears in pyjamas: at breakfast, on the ski slopes and at bedtime.',
+    blurb: "Bears in pyjamas, a bunny's bed in an old TV and a story by torchlight.",
     beside: [{ file: 'friends/cookies.png', say: 'Nom nom nom.' }],
     after: [
       { file: 'friends/giraffe.png', say: 'Mind your head!' },
@@ -75,10 +75,10 @@ export const projects = [
     ],
   },
   {
-    id: 'pigs',
-    title: 'Pigs',
-    sign: 'Pig Lane',
-    blurb: 'One pig, many errands, never a dull moment.',
+    id: 'animals',
+    title: 'Animal Friends',
+    sign: 'The Meadow',
+    blurb: 'Pigs on errands, a monkey with a banana and a sheep on a cloud.',
     beside: [{ file: 'friends/dog.png', say: 'Woof! The pig went that way!' }],
     after: [
       { file: 'friends/moose.png', say: "The water's lovely!" },
@@ -109,9 +109,9 @@ export const projects = [
   },
   {
     id: 'around-town',
-    title: 'Around Town',
+    title: 'Out and About',
     sign: 'The Village',
-    blurb: 'Canal houses, snowy days and the walk home.',
+    blurb: "Canal houses, a windmill, snowy days and a duck hunt that doesn't go to plan.",
     beside: [{ file: 'friends/frog.png', say: 'Fancy a skate?' }],
     after: [
       { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
@@ -122,7 +122,7 @@ export const projects = [
     id: 'food',
     title: 'Food & Recipes',
     sign: 'The Kitchen',
-    blurb: 'Family recipes, cake shops and Dutch snacks.',
+    blurb: 'Family recipes, cake shops, Dutch snacks and a pig who can cook.',
     beside: [{ file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' }],
   },
 ];
@@ -179,15 +179,15 @@ export const artwork = [
   {
     file: 'pig-full-speed.jpg',
     title: 'Full Speed Ahead',
-    caption: 'A pig in racing goggles zooms off in a lightning-bolt car, with a little dog riding in the sidecar.',
-    project: 'pigs',
+    caption: 'A pig in racing goggles drives a propeller car with lightning bolts, with a duck in a helmet riding in the sidecar.',
+    project: 'animals',
     sketch: 'pig-full-speed-sketch.jpg',
   },
   {
     file: 'pig-snow-day.jpg',
     title: 'Snow Day Shopping',
     caption: 'A pig bundled up in earmuffs and a pink scarf carries the groceries home through the snow.',
-    project: 'pigs',
+    project: 'animals',
   },
   {
     file: 'sea-afternoon-sail.jpg',
@@ -222,7 +222,7 @@ export const artwork = [
   {
     file: 'castle-princes-pet.jpg',
     title: "The Prince's Pet",
-    caption: 'A young prince takes his pet crocodile for a walk on a leash beside the castle wall.',
+    caption: 'A young prince takes his pet crocodile, wearing its own little crown, for a walk on a leash inside the castle.',
     project: 'fairy-tales',
   },
   {
@@ -240,7 +240,7 @@ export const artwork = [
   {
     file: 'town-canal-house.jpg',
     title: 'Canal House',
-    caption: 'A girl lowers a basket from the window of a tall Dutch canal house to a friend waiting below.',
+    caption: "A girl pours hot chocolate from the window of a tall Dutch canal house into her friend's mug on the street below.",
     project: 'around-town',
   },
   {
@@ -273,6 +273,78 @@ export const artwork = [
     caption: 'A big sister with her tennis racket walks her little brother home, juice in hand.',
     project: 'around-town',
   },
+  {
+    file: 'cosy-bunny-tv-bed.jpg',
+    title: 'Bunny Bedroom',
+    caption: 'A bunny reads in a cosy patchwork bed built inside an old wooden TV, while a mouse reads on the rug below.',
+    project: 'bears',
+  },
+  {
+    file: 'cosy-tent-torchlight.jpg',
+    title: 'Torchlight Stories',
+    caption: 'Two furry friends read a book by torchlight in a flowery tent under the stars.',
+    project: 'bears',
+  },
+  {
+    file: 'animals-sheep-ice-cream.jpg',
+    title: 'Cloud Nine',
+    caption: 'A woolly sheep sits on a cloud holding a blue ice cream cone.',
+    project: 'animals',
+  },
+  {
+    file: 'animals-monkey-banana.jpg',
+    title: 'Banana!',
+    caption: 'A monkey in a sun hat and green overalls proudly holds up a banana, painted in soft brushy colour.',
+    project: 'animals',
+  },
+  {
+    file: 'animals-stork-berkley.jpg',
+    title: 'Special Delivery',
+    caption: "A stork carries a baby in a bundle: a watercolour birth card with the baby's name, Berkley, underneath.",
+    project: 'animals',
+  },
+  {
+    file: 'animals-holidays-well-spent.jpg',
+    title: 'Holidays Well Spent',
+    caption: 'A pen-and-ink drawing of a dog fast asleep on its bed after the holidays, beside an empty plate.',
+    project: 'animals',
+  },
+  {
+    file: 'sea-seal-card-game.jpg',
+    title: 'Card Game',
+    caption: 'A seal and a crab play cards on a mossy rock out at sea.',
+    project: 'by-the-sea',
+  },
+  {
+    file: 'sea-two-salmon.jpg',
+    title: 'Two Salmon',
+    caption: 'A silver salmon and a red sockeye salmon with a green head, in watercolour and coloured pencil.',
+    project: 'by-the-sea',
+  },
+  {
+    file: 'fairy-vampire-dinner.jpg',
+    title: 'Dinner Is Served',
+    caption: 'Two vampire bunnies sit down to a spooky candlelit dinner of eyeballs.',
+    project: 'fairy-tales',
+  },
+  {
+    file: 'town-windmill.jpg',
+    title: 'By the Windmill',
+    caption: 'A girl in traditional Dutch dress and red clogs stands on a green hill in front of a thatched windmill.',
+    project: 'around-town',
+  },
+  {
+    file: 'town-duck-hunting-comic.jpg',
+    title: 'Duck Hunting',
+    caption: "A two-panel comic: a dad takes his son duck hunting, and neither of them has noticed the ducks all around them.",
+    project: 'around-town',
+  },
+  {
+    file: 'food-dutch-flying-pig.jpg',
+    title: 'The Dutch Flying Pig',
+    caption: 'A pig chef proudly presents a Dutch baby pancake in the kitchen of a restaurant called the Dutch Flying Pig.',
+    project: 'food',
+  },
 ];
 
 /*
@@ -280,6 +352,11 @@ export const artwork = [
  * Pieces above that have a `sketch` are shown here automatically too.
  */
 export const process = [
+  {
+    file: 'sketch-afternoon-sail-green.jpg',
+    title: 'Afternoon Sail, another version',
+    caption: 'An earlier colour version of Afternoon Sail, with a green sail and a pale yellow dog.',
+  },
   {
     file: 'sketch-busy-elves.jpg',
     title: "Santa's Workshop",
