@@ -18,7 +18,7 @@ export const site = {
   role: "Children's book illustrator",
   intro: "Children's book illustrator, open to picture book commissions.",
   description:
-    "Molly Butler is a children's book illustrator drawing cosy, funny characters in ink and soft colour. Open to picture book commissions.",
+    "Molly Butler is a children's book illustrator drawing cozy, funny characters in ink and soft colour. Open to picture book commissions.",
   url: 'https://mollybutler.art',
   email: 'mollycbutler@gmail.com',
   instagram: { handle: '@moo_draws', url: 'https://www.instagram.com/moo_draws/' },
@@ -38,7 +38,7 @@ export const about = {
     "I studied English literature and I'm always reading. Drawing started as a hobby that I taught myself, and it has grown from there.",
     "I work in ink, watercolour, coloured pencil and digital paint, and I'd love to help bring a story to life.",
   ],
-  loves: ['Animals in clothes', 'Cosy interiors', 'Snowy days', 'Cake shops and Dutch snacks', 'Little houses with big stories'],
+  loves: ['Animals in clothes', 'Cozy interiors', 'Snowy days', 'Cake shops and Dutch snacks', 'Little houses with big stories'],
   openTo: ['Picture book commissions', 'Representation by an agent'],
 };
 
@@ -284,7 +284,7 @@ export const artwork = [
   {
     file: 'cosy-bunny-tv-bed.jpg',
     title: 'Bunny Bedroom',
-    caption: 'A bunny reads in a cosy patchwork bed built inside an old wooden TV, while a mouse reads on the rug below.',
+    caption: 'A bunny reads in a cozy patchwork bed built inside an old wooden TV, while a mouse reads on the rug below.',
     project: 'bears',
   },
   {
