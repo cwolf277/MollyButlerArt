@@ -10,11 +10,11 @@ import { art } from '../lib/art';
 import { projects, artwork, walk } from '../data/content';
 
 type Friend = { file: string; say: string };
-type Stop = (typeof projects)[number] & { sign?: string; beside?: Friend[]; after?: Friend[] };
+type Stop = (typeof projects)[number] & { sign?: string; beside?: Friend[]; after?: Friend[]; onWalk?: boolean };
 
 const stops = (projects as Stop[])
   .map((p) => ({ ...p, pieces: artwork.filter((a) => a.project === p.id) }))
-  .filter((s) => s.pieces.length > 0);
+  .filter((s) => s.onWalk !== false && s.pieces.length > 0);
 
 const nameOf = (file: string) =>
   file
@@ -167,7 +167,8 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
     };
     const pts: [number, number][] = [];
     const gate = rel(walk.querySelector('.gate')!);
-    pts.push([W / 2, gate.y + 30]);
+    // start the path one bunny-height down, so she never covers the links above the walk
+    pts.push([W / 2, gate.y + walker.offsetHeight + 18]);
     walk.querySelectorAll('.stop').forEach((st) => {
       const lane = rel(st.querySelector('.lane')!);
       const s = rel(st);
@@ -557,7 +558,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
 
   .gate {
     position: relative;
-    height: 150px;
+    height: 190px;
   }
   .follow {
     position: absolute;
@@ -1063,7 +1064,7 @@ let n = 0; // running counter so tape colours and tilts alternate along the walk
       height: 170px;
     }
     .gate {
-      height: 120px;
+      height: 150px;
     }
     .counter {
       right: 12px;

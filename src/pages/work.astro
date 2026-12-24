@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Print from '../components/Print.astro';
 import SketchSlider from '../components/SketchSlider.astro';
-import { projects, artwork, process } from '../data/content';
+import { projects, artwork, process, story } from '../data/content';
 
 const groups = projects
   .map((p) => ({ ...p, pieces: artwork.filter((a) => a.project === p.id) }))
   .filter((g) => g.pieces.length > 0);
 const withSketch = artwork.filter((a) => a.sketch);
+// the story only appears once it has at least 3 spreads with art (shown in order, at most 5)
+const spreads = story.spreads.filter((s) => s.art).slice(0, 5);
+const showStory = spreads.length >= 3;
 let n = 0; // running counter so tape colours and tilts alternate across the page
 ---
 
@@ -40,6 +43,29 @@ let n = 0; // running counter so tape colours and tilts alternate across the pag
       ))
     }
   </section>
+
+  {
+    showStory && (
+      <section id="story" class="story wrap" aria-labelledby="story-title">
+        <h2 id="story-title" class="section-title">{story.title}</h2>
+        {story.blurb && <p class="lede">{story.blurb}</p>}
+        <ol class="spreads">
+          {spreads.map((sp, i) => (
+            <li>
+              <Print
+                file={sp.art}
+                title={`${i + 1} of ${spreads.length}`}
+                caption={sp.caption ?? `${story.title}, spread ${i + 1} of ${spreads.length}`}
+                variant={i}
+                group="story"
+                size="spread"
+              />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
 
   <section id="process" class="process wrap" aria-labelledby="process-title">
     <h2 id="process-title" class="section-title">Process</h2>
@@ -131,6 +157,20 @@ let n = 0; // running counter so tape colours and tilts alternate across the pag
   }
   .wall > :global(.wide) {
     grid-column: span 2;
+  }
+
+  /* ── Story ────────────────────────────── */
+  .story {
+    padding-top: 90px;
+  }
+  .spreads {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 56px;
+    max-width: 960px;
+    margin-inline: auto;
   }
 
   /* ── Process ──────────────────────────── */

@@ -7,7 +7,7 @@ interface Props {
   title: string;
   caption: string;
   /** small = process thumbnails; hero = big piece at the top */
-  size?: 'card' | 'small' | 'hero';
+  size?: 'card' | 'small' | 'hero' | 'spread';
   /** which washi-tape colour / tilt to use (0-3) */
   variant?: number;
   /** group name for the full-size viewer (lightbox) */
@@ -28,6 +28,7 @@ const sizes = {
   card: wide ? '(max-width: 600px) 88vw, (max-width: 1000px) 90vw, 760px' : '(max-width: 600px) 88vw, (max-width: 1000px) 44vw, 360px',
   small: '(max-width: 600px) 88vw, 300px',
   hero: '(max-width: 760px) 62vw, 400px',
+  spread: '(max-width: 1000px) 92vw, 960px',
 }[size];
 
 // Large version for the full-size viewer.

@@ -61,11 +61,12 @@ export const contact = {
  *   beside:   little drawings standing beside the path at this stop (optional)
  *   after:    characters standing in the gap after this stop (optional)
  *             Each one has a `file` in /artwork/friends and what they `say` when tapped.
+ *   onWalk:   set to false to show a group only on the "All work" page, not on the walk
  */
 export const projects = [
   {
     id: 'bears',
-    title: 'Cosy Days',
+    title: "The Bears' House",
     sign: "The Bears' House",
     blurb: "Bears in pyjamas, a bunny's bed in an old TV and a story by torchlight.",
     beside: [{ file: 'friends/cookies.png', say: 'Nom nom nom.' }],
@@ -76,7 +77,7 @@ export const projects = [
   },
   {
     id: 'animals',
-    title: 'Animal Friends',
+    title: 'The Meadow',
     sign: 'The Meadow',
     blurb: 'Pigs on errands, a monkey with a banana and a sheep on a cloud.',
     beside: [{ file: 'friends/dog.png', say: 'Woof! The pig went that way!' }],
@@ -87,7 +88,7 @@ export const projects = [
   },
   {
     id: 'by-the-sea',
-    title: 'By the Sea',
+    title: 'Down to the Sea',
     sign: 'Down to the Sea',
     blurb: 'Salty air, small boats and very curious sea creatures.',
     beside: [{ file: 'friends/sundae.png', say: 'Quick, before I melt!' }],
@@ -98,7 +99,7 @@ export const projects = [
   },
   {
     id: 'fairy-tales',
-    title: 'Fairy Tales',
+    title: 'Once Upon a Time',
     sign: 'Once Upon a Time',
     blurb: 'Princesses, fairies and little houses with big stories.',
     beside: [{ file: 'friends/pine-tree.png', say: 'Rustle rustle…' }],
@@ -109,9 +110,9 @@ export const projects = [
   },
   {
     id: 'around-town',
-    title: 'Out and About',
+    title: 'The Village',
     sign: 'The Village',
-    blurb: "Canal houses, a windmill, snowy days and a duck hunt that doesn't go to plan.",
+    blurb: 'Canal houses, a windmill, snowy days and the walk home after tennis.',
     beside: [{ file: 'friends/frog.png', say: 'Fancy a skate?' }],
     after: [
       { file: 'friends/pine-tree.png', say: 'Rustle rustle…' },
@@ -120,10 +121,17 @@ export const projects = [
   },
   {
     id: 'food',
-    title: 'Food & Recipes',
+    title: 'The Kitchen',
     sign: 'The Kitchen',
-    blurb: 'Family recipes, cake shops, Dutch snacks and a pig who can cook.',
+    blurb: 'Cake shops, Dutch snacks and a pig who can cook.',
     beside: [{ file: 'friends/elephant-baker.png', say: 'Fresh buns, still warm!' }],
+  },
+  {
+    id: 'other',
+    title: 'Other Work',
+    sign: 'Other Work',
+    blurb: 'Comics, recipes and studies from life.',
+    onWalk: false,
   },
 ];
 
@@ -265,7 +273,7 @@ export const artwork = [
     file: 'food-mummys-famous-guac.jpg',
     title: "Mummy's Famous Guac",
     caption: 'A hand-lettered watercolour recipe for guacamole: chop the onion and tomatoes, mash the avocado, add lemon juice and salt, and enjoy with your favourite chips.',
-    project: 'food',
+    project: 'other',
   },
   {
     file: 'town-after-tennis.jpg',
@@ -319,7 +327,7 @@ export const artwork = [
     file: 'sea-two-salmon.jpg',
     title: 'Two Salmon',
     caption: 'A silver salmon and a red sockeye salmon with a green head, in watercolour and coloured pencil.',
-    project: 'by-the-sea',
+    project: 'other',
   },
   {
     file: 'fairy-vampire-dinner.jpg',
@@ -337,7 +345,7 @@ export const artwork = [
     file: 'town-duck-hunting-comic.jpg',
     title: 'Duck Hunting',
     caption: "A two-panel comic: a dad takes his son duck hunting, and neither of them has noticed the ducks all around them.",
-    project: 'around-town',
+    project: 'other',
   },
   {
     file: 'food-dutch-flying-pig.jpg',
@@ -371,3 +379,19 @@ export const process = [
 
 /* The big framed piece at the top of the home page (a file from `artwork` above). */
 export const heroArt = 'good-bear-story-time.jpg';
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  STORY SECTION (shown on the "All work" page)
+ *
+ *  A short story told across 3 to 5 spreads, shown in order.
+ *  It stays hidden until at least 3 spreads have art.
+ *    art:      image file name in /artwork (a whole spread, or a single page)
+ *    caption:  (optional) a line shown under the spread
+ * ─────────────────────────────────────────────────────────────
+ */
+export const story: { title: string; blurb: string; spreads: { art: string; caption?: string }[] } = {
+  title: 'The Good Bear Guide',
+  blurb: '',
+  spreads: [],
+};
