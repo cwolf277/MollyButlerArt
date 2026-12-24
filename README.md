@@ -31,3 +31,9 @@ npm install
 npm run dev      # live preview at http://localhost:4321
 npm run build    # builds the finished site into dist/
 ```
+
+## The PDF portfolio
+
+`public/molly-butler-portfolio.pdf` is linked from the All work and About pages. To change which pieces are
+in it, edit the `picks` list in `scripts/make-portfolio.mjs`, then run
+`node --experimental-strip-types scripts/make-portfolio.mjs` (needs Playwright with Chromium installed).
